@@ -27,6 +27,15 @@ TenantOS/
 └── README.md
 ```
 
+## Multi-Tenant Architecture Overview
+
+TenantOS uses a shared-application, shared-database model with tenant isolation by `tenant_id`:
+
+- **Tenant resolution:** each request is mapped to a tenant from its subdomain or JWT claim by server middleware.
+- **Data isolation:** every tenant-owned table carries a `tenant_id`, and all queries are scoped to the current tenant.
+- **Access control:** users belong to a tenant and get role-based permissions (Owner, Admin, Member) inside it.
+- **Per-tenant configuration:** plans, feature flags and branding are stored per tenant, so one codebase serves all customers.
+
 ## Branching
 
 - `main` holds the shared, reviewed scaffold.
