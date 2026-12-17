@@ -7,13 +7,13 @@ project scaffold; application code will be added on the intern branches.
 
 ## Group 58 - Member Roles
 
-| Member  | Role                                   | Branch           |
-|---------|----------------------------------------|------------------|
-| Vijay   | Team Lead and System Architect         | `intern-vijay`   |
-| Karthik | Backend Developer (API and services)   | `intern-karthik` |
-| Anand   | Frontend Developer (React client)      | `intern-anand`   |
-| Kathir  | Database and Tenant Data Modelling     | `intern-kathir`  |
-| Sundar  | DevOps, Testing and Documentation      | `intern-sundar`  |
+| Member            | Role                                                                     | Branch           |
+|-------------------|--------------------------------------------------------------------------|------------------|
+| Vijay Shriram BS  | Team Lead, Multi-Tenant Core Architecture & Tenant Onboarding APIs       | `intern-vijay`   |
+| Karthik R         | Multi-Tenant Database Schema, Authentication & RBAC (Roles/Invites)      | `intern-karthik` |
+| Anandha Kumar P   | Workspace Business Modules (Backend CRUD) & API Integration              | `intern-anand`   |
+| Kathiravan M      | Frontend UI & Tenant Dashboard (React + Tailwind)                        | `intern-kathir`  |
+| Sundar S          | Frontend UI Components, QA Testing & Project Docs / Report / PPT         | `intern-sundar`  |
 
 ## Folder Structure
 
