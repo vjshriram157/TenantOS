@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+/* Tenant branding will override these at runtime */
+:root { --brand: #1f5f5b; }
+@theme inline { --color-brand: var(--brand); }
