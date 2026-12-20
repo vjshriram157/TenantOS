@@ -1,16 +1,22 @@
 const express = require('express');
 const { RESERVED_SUBDOMAINS } = require('../config/subdomains');
-const { listTenants, findTenantById, createTenant } = require('../data/tenantStore');
+const {
+  listTenants,
+  findTenantById,
+  createTenant,
+  updateTenant,
+} = require('../data/tenantStore');
 
 const router = express.Router();
 
 const REQUIRED_FIELDS = ['companyName', 'subdomain', 'fullName', 'email'];
 const SUBDOMAIN_PATTERN = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const HEX_COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
 
 // Leaves out owner contact details, since these routes have no auth yet.
-function toPublicTenant({ id, companyName, subdomain, createdAt }) {
-  return { id, companyName, subdomain, createdAt };
+function toPublicTenant({ id, companyName, subdomain, branding, createdAt }) {
+  return { id, companyName, subdomain, branding, createdAt };
 }
 
 router.post('/register', async (req, res) => {
@@ -43,6 +49,35 @@ router.post('/register', async (req, res) => {
 
 router.get('/me', async (req, res) => {
   const tenant = await findTenantById(req.tenantId);
+  if (!tenant) return res.status(404).json({ error: 'Tenant not found.' });
+  return res.json({ tenant: toPublicTenant(tenant) });
+});
+
+// TODO: require a logged-in Owner or Admin of this tenant once auth is merged.
+router.patch('/me', async (req, res) => {
+  const { companyName, branding } = req.body ?? {};
+  const changes = {};
+
+  if (companyName !== undefined) {
+    if (typeof companyName !== 'string' || !companyName.trim()) {
+      return res.status(400).json({ error: 'companyName must be a non-empty string.' });
+    }
+    changes.companyName = companyName.trim();
+  }
+  if (branding !== undefined) {
+    const primaryColor = branding?.primaryColor;
+    if (typeof primaryColor !== 'string' || !HEX_COLOR_PATTERN.test(primaryColor)) {
+      return res.status(400).json({
+        error: 'branding.primaryColor must be a hex color such as #1a2b3c.',
+      });
+    }
+    changes.branding = { primaryColor };
+  }
+  if (Object.keys(changes).length === 0) {
+    return res.status(400).json({ error: 'Provide companyName or branding to update.' });
+  }
+
+  const tenant = await updateTenant(req.tenantId, changes);
   if (!tenant) return res.status(404).json({ error: 'Tenant not found.' });
   return res.json({ tenant: toPublicTenant(tenant) });
 });

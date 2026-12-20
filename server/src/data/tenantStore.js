@@ -9,6 +9,7 @@ function insert({ companyName, subdomain, fullName, email }) {
     id: subdomain,
     companyName,
     subdomain,
+    branding: { primaryColor: null },
     owner: { fullName, email },
     createdAt: new Date().toISOString(),
   };
@@ -43,4 +44,18 @@ async function createTenant(details) {
   return insert(details);
 }
 
-module.exports = { listTenants, findTenantById, createTenant };
+// Changes only the fields given. Returns null if the tenant does not exist.
+async function updateTenant(id, { companyName, branding }) {
+  const tenant = await findTenantById(id);
+  if (!tenant) return null;
+
+  const updated = {
+    ...tenant,
+    companyName: companyName ?? tenant.companyName,
+    branding: { ...tenant.branding, ...branding },
+  };
+  tenants.set(updated.id, updated);
+  return updated;
+}
+
+module.exports = { listTenants, findTenantById, createTenant, updateTenant };
