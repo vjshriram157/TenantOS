@@ -1,61 +1,83 @@
-// Temporary in-memory store until the database schema is merged.
-// Data resets on every restart. A tenant's id is its subdomain, so the
+// Tenant storage backed by MongoDB. A tenant's id is its subdomain, so the
 // X-Tenant-ID header and the Host subdomain both resolve to the same record.
-// Functions are async so a database version can replace them without changing callers.
-const tenants = new Map();
+const Tenant = require('../models/Tenant');
+const User = require('../models/User');
 
-function insert({ companyName, subdomain, fullName, email }) {
-  const tenant = {
-    id: subdomain,
-    companyName,
-    subdomain,
-    branding: { primaryColor: null },
-    owner: { fullName, email },
-    createdAt: new Date().toISOString(),
+// Builds the shape callers expect. The owner is the tenant's "owner" user.
+async function toStoreShape(tenant) {
+  const owner = await User.findOne({ tenantId: tenant._id, role: 'owner' }).lean();
+  return {
+    id: tenant._id,
+    companyName: tenant.companyName,
+    subdomain: tenant._id,
+    // Tenants saved before branding was added have no branding field.
+    branding: { primaryColor: tenant.branding?.primaryColor ?? null },
+    owner: owner ? { fullName: owner.fullName, email: owner.email } : null,
+    createdAt: tenant.createdAt.toISOString(),
   };
-  tenants.set(tenant.id, tenant);
-  return tenant;
 }
 
-insert({
-  companyName: 'ABC Corp',
-  subdomain: 'abc',
-  fullName: 'ABC Admin',
-  email: 'admin@abc.example',
-});
-insert({
-  companyName: 'Acme Labs',
-  subdomain: 'acme',
-  fullName: 'Acme Admin',
-  email: 'admin@acme.example',
-});
-
 async function listTenants() {
-  return [...tenants.values()];
+  const tenants = await Tenant.find().sort({ createdAt: 1 }).lean();
+  return Promise.all(tenants.map(toStoreShape));
 }
 
 async function findTenantById(id) {
-  return tenants.get(id.toLowerCase()) || null;
+  const tenant = await Tenant.findById(String(id).toLowerCase()).lean();
+  return tenant ? toStoreShape(tenant) : null;
 }
 
-// Returns null if the subdomain is already taken.
-async function createTenant(details) {
-  if (tenants.has(details.subdomain)) return null;
-  return insert(details);
+// Returns null if the subdomain is already taken. passwordHash is optional;
+// without it the owner cannot log in.
+async function createTenant({ companyName, subdomain, fullName, email, passwordHash }) {
+  let tenant;
+  try {
+    tenant = await Tenant.create({ _id: subdomain, companyName });
+  } catch (error) {
+    if (error.code === 11000) return null;
+    throw error;
+  }
+
+  try {
+    await User.create({ tenantId: tenant._id, fullName, email, passwordHash, role: 'owner' });
+  } catch (error) {
+    // Do not leave a tenant behind that has no owner.
+    await Tenant.deleteOne({ _id: tenant._id });
+    throw error;
+  }
+  return toStoreShape(tenant);
 }
 
 // Changes only the fields given. Returns null if the tenant does not exist.
 async function updateTenant(id, { companyName, branding }) {
-  const tenant = await findTenantById(id);
-  if (!tenant) return null;
+  const changes = {};
+  if (companyName !== undefined) changes.companyName = companyName;
+  if (branding?.primaryColor !== undefined) {
+    changes['branding.primaryColor'] = branding.primaryColor;
+  }
 
-  const updated = {
-    ...tenant,
-    companyName: companyName ?? tenant.companyName,
-    branding: { ...tenant.branding, ...branding },
-  };
-  tenants.set(updated.id, updated);
-  return updated;
+  const tenant = await Tenant.findByIdAndUpdate(
+    String(id).toLowerCase(),
+    { $set: changes },
+    { returnDocument: 'after', runValidators: true },
+  ).lean();
+  return tenant ? toStoreShape(tenant) : null;
 }
 
-module.exports = { listTenants, findTenantById, createTenant, updateTenant };
+// Demo tenants for local development. Does nothing if they already exist.
+async function seedTenants() {
+  await createTenant({
+    companyName: 'ABC Corp',
+    subdomain: 'abc',
+    fullName: 'ABC Admin',
+    email: 'admin@abc.example',
+  });
+  await createTenant({
+    companyName: 'Acme Labs',
+    subdomain: 'acme',
+    fullName: 'Acme Admin',
+    email: 'admin@acme.example',
+  });
+}
+
+module.exports = { listTenants, findTenantById, createTenant, updateTenant, seedTenants };

@@ -6,6 +6,7 @@ const {
   createTenant,
   updateTenant,
 } = require('../data/tenantStore');
+const { requireAuth, requireRole } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -14,7 +15,7 @@ const SUBDOMAIN_PATTERN = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const HEX_COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
 
-// Leaves out owner contact details, since these routes have no auth yet.
+// Leaves out owner contact details, since the GET routes do not require login.
 function toPublicTenant({ id, companyName, subdomain, branding, createdAt }) {
   return { id, companyName, subdomain, branding, createdAt };
 }
@@ -53,8 +54,7 @@ router.get('/me', async (req, res) => {
   return res.json({ tenant: toPublicTenant(tenant) });
 });
 
-// TODO: require a logged-in Owner or Admin of this tenant once auth is merged.
-router.patch('/me', async (req, res) => {
+router.patch('/me', requireAuth, requireRole('owner', 'admin'), async (req, res) => {
   const { companyName, branding } = req.body ?? {};
   const changes = {};
 
