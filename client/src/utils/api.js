@@ -47,13 +47,29 @@ const buildQueryString = (params = {}) => {
   return query ? `?${query}` : '';
 };
 
+const parseResponseBody = async (response) => {
+  const rawText = await response.text();
+  if (!rawText) return null;
+
+  const contentType = response.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) {
+    try {
+      return JSON.parse(rawText);
+    } catch {
+      return rawText;
+    }
+  }
+
+  return rawText;
+};
+
 /**
  * Core fetch wrapper with automatic tenant context and Authorization headers.
  */
 export const apiRequest = async (endpoint, options = {}) => {
-  const { params, headers: customHeaders, body, ...rest } = options;
+  const { params, headers: customHeaders, body, tenantId: overrideTenantId, ...rest } = options;
   const token = localStorage.getItem(TOKEN_STORAGE_KEY);
-  const tenantId = getTenantSubdomain();
+  const tenantId = (overrideTenantId || getTenantSubdomain()).toLowerCase();
 
   const headers = {
     'Content-Type': 'application/json',
@@ -70,14 +86,12 @@ export const apiRequest = async (endpoint, options = {}) => {
     body: body && typeof body === 'object' ? JSON.stringify(body) : body,
   });
 
-  const contentType = response.headers.get('content-type') || '';
-  const data = contentType.includes('application/json')
-    ? await response.json()
-    : await response.text();
+  const data = await parseResponseBody(response);
 
   if (!response.ok) {
     const message =
-      (typeof data === 'object' && data?.message) ||
+      (typeof data === 'object' && (data?.message || data?.error)) ||
+      (typeof data === 'string' && data.trim()) ||
       `Request failed with status ${response.status}`;
     const error = new Error(message);
     error.status = response.status;
