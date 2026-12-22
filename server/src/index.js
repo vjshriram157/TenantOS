@@ -4,6 +4,7 @@ const express = require('express');
 const cors = require('cors');
 const connectDatabase = require('./config/db');
 const tenantResolver = require('./middleware/tenantResolver');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
 const tenantsRouter = require('./routes/tenants');
 const authRouter = require('./routes/auth');
 const invitesRouter = require('./routes/invites');
@@ -27,6 +28,10 @@ app.get('/api/health', (req, res) => {
 app.use('/api/tenants', tenantsRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/invites', invitesRouter);
+
+// Keep these last so that they cover every route above.
+app.use(notFound);
+app.use(errorHandler);
 
 // Only listen when run directly, so tests can import the app.
 if (require.main === module) {

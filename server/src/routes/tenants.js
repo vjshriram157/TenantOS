@@ -7,6 +7,7 @@ const {
   updateTenant,
 } = require('../data/tenantStore');
 const { requireAuth, requireRole } = require('../middleware/auth');
+const { sendError } = require('../utils/auth');
 
 const router = express.Router();
 
@@ -30,27 +31,29 @@ router.post('/register', async (req, res) => {
 
   const missing = REQUIRED_FIELDS.filter((field) => !details[field]);
   if (missing.length > 0) {
-    return res.status(400).json({ error: `Missing required fields: ${missing.join(', ')}` });
+    return sendError(res, 400, `Missing required fields: ${missing.join(', ')}`);
   }
   if (!SUBDOMAIN_PATTERN.test(details.subdomain)) {
-    return res.status(400).json({
-      error: 'Subdomain may only use letters, numbers and hyphens, and cannot start or end with a hyphen.',
-    });
+    return sendError(
+      res,
+      400,
+      'Subdomain may only use letters, numbers and hyphens, and cannot start or end with a hyphen.',
+    );
   }
   if (!EMAIL_PATTERN.test(details.email)) {
-    return res.status(400).json({ error: 'Email is not valid.' });
+    return sendError(res, 400, 'Email is not valid.');
   }
 
   const tenant = RESERVED_SUBDOMAINS.has(details.subdomain) ? null : await createTenant(details);
   if (!tenant) {
-    return res.status(409).json({ error: `Subdomain "${details.subdomain}" is not available.` });
+    return sendError(res, 409, `Subdomain "${details.subdomain}" is not available.`);
   }
   return res.status(201).json({ tenant });
 });
 
 router.get('/me', async (req, res) => {
   const tenant = await findTenantById(req.tenantId);
-  if (!tenant) return res.status(404).json({ error: 'Tenant not found.' });
+  if (!tenant) return sendError(res, 404, 'Tenant not found.');
   return res.json({ tenant: toPublicTenant(tenant) });
 });
 
@@ -60,32 +63,30 @@ router.patch('/me', requireAuth, requireRole('owner', 'admin'), async (req, res)
 
   if (companyName !== undefined) {
     if (typeof companyName !== 'string' || !companyName.trim()) {
-      return res.status(400).json({ error: 'companyName must be a non-empty string.' });
+      return sendError(res, 400, 'companyName must be a non-empty string.');
     }
     changes.companyName = companyName.trim();
   }
   if (branding !== undefined) {
     const primaryColor = branding?.primaryColor;
     if (typeof primaryColor !== 'string' || !HEX_COLOR_PATTERN.test(primaryColor)) {
-      return res.status(400).json({
-        error: 'branding.primaryColor must be a hex color such as #1a2b3c.',
-      });
+      return sendError(res, 400, 'branding.primaryColor must be a hex color such as #1a2b3c.');
     }
     changes.branding = { primaryColor };
   }
   if (Object.keys(changes).length === 0) {
-    return res.status(400).json({ error: 'Provide companyName or branding to update.' });
+    return sendError(res, 400, 'Provide companyName or branding to update.');
   }
 
   const tenant = await updateTenant(req.tenantId, changes);
-  if (!tenant) return res.status(404).json({ error: 'Tenant not found.' });
+  if (!tenant) return sendError(res, 404, 'Tenant not found.');
   return res.json({ tenant: toPublicTenant(tenant) });
 });
 
 // Local development only: production must not reveal the customer list.
 router.get('/', async (req, res) => {
   if (process.env.NODE_ENV === 'production') {
-    return res.status(404).json({ error: 'Not found.' });
+    return sendError(res, 404, 'Not found.');
   }
   const tenants = await listTenants();
   return res.json({ tenants: tenants.map(toPublicTenant) });
