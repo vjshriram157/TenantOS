@@ -1,5 +1,6 @@
 const { isIP } = require('node:net');
 const { RESERVED_SUBDOMAINS, SHARED_SUFFIXES } = require('../config/subdomains');
+const { sendError } = require('../utils/auth');
 
 // Paths (relative to the /api mount point) that work without a tenant.
 const PUBLIC_PATHS = new Set([
@@ -48,9 +49,11 @@ function tenantResolver(req, res, next) {
 
   if (isPublicPath(req.path)) return next();
 
-  return res.status(400).json({
-    error: 'Tenant not specified. Send an X-Tenant-ID header or use a tenant subdomain.',
-  });
+  return sendError(
+    res,
+    400,
+    'Tenant not specified. Send an X-Tenant-ID header or use a tenant subdomain.'
+  );
 }
 
 module.exports = tenantResolver;
