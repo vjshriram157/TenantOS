@@ -1,13 +1,12 @@
 const mongoose = require('mongoose');
 const Project = require('./project.model');
-
-const sendError = (res, status, message) => {
-  return res.status(status).json({ error: message });
-};
+const Task = require('../tasks/task.model');
+const { sendError } = require('../../utils/auth');
 
 // CREATE PROJECT
 exports.createProject = async (req, res) => {
-  const { name, description, status } = req.body;
+  const body = req.body ?? {};
+  const { name, description, status } = body;
 
   if (!name || typeof name !== 'string' || name.trim().length < 2) {
     return sendError(res, 400, 'Project name must contain at least 2 characters');
@@ -69,18 +68,22 @@ exports.getProjectById = async (req, res) => {
 // UPDATE PROJECT
 exports.updateProject = async (req, res) => {
   const { id } = req.params;
-  const { name, description, status } = req.body;
+  const body = req.body ?? {};
+  const { name, description, status } = body;
 
   if (!mongoose.isValidObjectId(id)) {
     return sendError(res, 400, 'Invalid project ID');
   }
 
-  if (name !== undefined &&
-      (typeof name !== 'string' || name.trim().length < 2)) {
+  if (
+    name !== undefined &&
+    (typeof name !== 'string' || name.trim().length < 2)
+  ) {
     return sendError(res, 400, 'Project name must contain at least 2 characters');
   }
 
   const updates = {};
+
   if (name !== undefined) updates.name = name.trim();
   if (description !== undefined) updates.description = description;
   if (status !== undefined) updates.status = status;
@@ -112,7 +115,7 @@ exports.updateProject = async (req, res) => {
   }
 };
 
-// DELETE PROJECT
+// DELETE PROJECT AND ITS TASKS
 exports.deleteProject = async (req, res) => {
   const { id } = req.params;
 
@@ -129,7 +132,14 @@ exports.deleteProject = async (req, res) => {
     return sendError(res, 404, 'Project not found');
   }
 
+  // Delete only tasks belonging to this project and tenant.
+  const result = await Task.deleteMany({
+    projectId: project._id,
+    tenantId: req.tenantId,
+  });
+
   return res.status(200).json({
-    message: 'Project deleted successfully',
+    message: 'Project and its tasks deleted successfully',
+    deletedTasks: result.deletedCount,
   });
 };

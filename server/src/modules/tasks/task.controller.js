@@ -2,13 +2,12 @@ const mongoose = require('mongoose');
 const Task = require('./task.model');
 const Project = require('../projects/project.model');
 const User = require('../../models/User');
-
-const sendError = (res, status, message) => {
-  return res.status(status).json({ error: message });
-};
+const { sendError } = require('../../utils/auth');
 
 // CREATE TASK
 exports.createTask = async (req, res) => {
+  const body = req.body ?? {};
+
   const {
     projectId,
     title,
@@ -16,7 +15,7 @@ exports.createTask = async (req, res) => {
     status,
     priority,
     assignedTo,
-  } = req.body;
+  } = body;
 
   if (!projectId || !mongoose.isValidObjectId(projectId)) {
     return sendError(res, 400, 'Valid projectId is required');
@@ -82,11 +81,16 @@ exports.getTasks = async (req, res) => {
     if (!mongoose.isValidObjectId(req.query.projectId)) {
       return sendError(res, 400, 'Invalid projectId');
     }
+
     filter.projectId = req.query.projectId;
   }
 
+  // Members can see tasks assigned to them or created by them.
   if (req.user.role === 'member') {
-    filter.assignedTo = req.user._id;
+    filter.$or = [
+      { assignedTo: req.user._id },
+      { createdBy: req.user._id },
+    ];
   }
 
   const tasks = await Task.find(filter).sort({ createdAt: -1 });
@@ -111,7 +115,10 @@ exports.getTaskById = async (req, res) => {
   };
 
   if (req.user.role === 'member') {
-    filter.assignedTo = req.user._id;
+    filter.$or = [
+      { assignedTo: req.user._id },
+      { createdBy: req.user._id },
+    ];
   }
 
   const task = await Task.findOne(filter);
@@ -126,13 +133,25 @@ exports.getTaskById = async (req, res) => {
 // UPDATE TASK
 exports.updateTask = async (req, res) => {
   const { id } = req.params;
-  const { title, description, status, priority, assignedTo, projectId } = req.body;
+  const body = req.body ?? {};
+
+  const {
+    title,
+    description,
+    status,
+    priority,
+    assignedTo,
+    projectId,
+  } = body;
 
   if (!mongoose.isValidObjectId(id)) {
     return sendError(res, 400, 'Invalid task ID');
   }
 
-  const filter = { _id: id, tenantId: req.tenantId };
+  const filter = {
+    _id: id,
+    tenantId: req.tenantId,
+  };
 
   if (req.user.role === 'member') {
     filter.assignedTo = req.user._id;
@@ -148,16 +167,19 @@ exports.updateTask = async (req, res) => {
   const updates = {};
 
   if (req.user.role === 'member') {
-    if (Object.keys(req.body).some((key) => key !== 'status')) {
+    if (Object.keys(body).some((key) => key !== 'status')) {
       return sendError(res, 403, 'Members can only update task status');
     }
 
-    if (status !== undefined) updates.status = status;
+    if (status !== undefined) {
+      updates.status = status;
+    }
   } else {
     if (title !== undefined) {
       if (typeof title !== 'string' || title.trim().length < 2) {
         return sendError(res, 400, 'Task title must contain at least 2 characters');
       }
+
       updates.title = title.trim();
     }
 
@@ -235,7 +257,10 @@ exports.deleteTask = async (req, res) => {
     return sendError(res, 400, 'Invalid task ID');
   }
 
-  const filter = { _id: id, tenantId: req.tenantId };
+  const filter = {
+    _id: id,
+    tenantId: req.tenantId,
+  };
 
   if (req.user.role === 'member') {
     return sendError(res, 403, 'Members cannot delete tasks');
