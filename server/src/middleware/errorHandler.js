@@ -13,6 +13,8 @@ function errorHandler(err, req, res, next) {
     return sendError(res, 400, 'Request body is not valid JSON.');
   }
   if (err.name === 'ValidationError') return sendError(res, 400, err.message);
+  // Mongoose: a value of the wrong type, such as an object for a text field.
+  if (err.name === 'CastError') return sendError(res, 400, `Invalid value for "${err.path}".`);
 
   // Express marks errors caused by the client, such as an oversized body, as
   // safe to show. Everything else may contain internal details.

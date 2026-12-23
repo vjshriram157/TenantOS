@@ -2,6 +2,7 @@ require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
+const { getAllowedOrigins } = require('./config/cors');
 const connectDatabase = require('./config/db');
 const tenantResolver = require('./middleware/tenantResolver');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
@@ -14,12 +15,7 @@ const tasksRouter = require('./modules/tasks/task.routes');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// CLIENT_URL may list several origins, separated by commas.
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
-  .split(',')
-  .map((origin) => origin.trim().replace(/\/$/, ''));
-
-app.use(cors({ origin: allowedOrigins }));
+app.use(cors({ origin: getAllowedOrigins(process.env.CLIENT_URL || 'http://localhost:5173') }));
 app.use(express.json());
 
 app.use('/api', tenantResolver);
