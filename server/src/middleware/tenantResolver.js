@@ -49,7 +49,11 @@ function tenantResolver(req, res, next) {
 
   if (isPublicPath(req.path)) return next();
 
-  return sendError(res, 400, 'Tenant not specified. Send an X-Tenant-ID header or use a tenant subdomain.');
+  return sendError(
+    res,
+    400,
+    'Tenant not specified. Send an X-Tenant-ID header or use a tenant subdomain.'
+  );
 }
 
 module.exports = tenantResolver;
