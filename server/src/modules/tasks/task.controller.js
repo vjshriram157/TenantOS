@@ -1,3 +1,4 @@
+
 const mongoose = require('mongoose');
 const Task = require('./task.model');
 const Project = require('../projects/project.model');
@@ -75,14 +76,37 @@ exports.createTask = async (req, res) => {
 
 // GET ALL TASKS
 exports.getTasks = async (req, res) => {
-  const filter = { tenantId: req.tenantId };
+  // Only projectId is supported as a query parameter.
+  const allowedQueryParams = ['projectId'];
+  const queryKeys = Object.keys(req.query);
 
-  if (req.query.projectId) {
-    if (!mongoose.isValidObjectId(req.query.projectId)) {
+  const hasInvalidQuery = queryKeys.some(
+    (key) => !allowedQueryParams.includes(key)
+  );
+
+  if (hasInvalidQuery) {
+    return sendError(
+      res,
+      400,
+      'Invalid query parameters. Only projectId is allowed.'
+    );
+  }
+
+  const filter = {
+    tenantId: req.tenantId,
+  };
+
+  if (req.query.projectId !== undefined) {
+    const projectId = req.query.projectId;
+
+    if (
+      typeof projectId !== 'string' ||
+      !mongoose.isValidObjectId(projectId)
+    ) {
       return sendError(res, 400, 'Invalid projectId');
     }
 
-    filter.projectId = req.query.projectId;
+    filter.projectId = projectId;
   }
 
   // Members can see tasks assigned to them or created by them.
@@ -93,7 +117,9 @@ exports.getTasks = async (req, res) => {
     ];
   }
 
-  const tasks = await Task.find(filter).sort({ createdAt: -1 });
+  const tasks = await Task.find(filter).sort({
+    createdAt: -1,
+  });
 
   return res.status(200).json({
     count: tasks.length,
@@ -153,8 +179,12 @@ exports.updateTask = async (req, res) => {
     tenantId: req.tenantId,
   };
 
+  // Members can update tasks assigned to them or created by them.
   if (req.user.role === 'member') {
-    filter.assignedTo = req.user._id;
+    filter.$or = [
+      { assignedTo: req.user._id },
+      { createdBy: req.user._id },
+    ];
   }
 
   const task = await Task.findOne(filter);
@@ -163,9 +193,9 @@ exports.updateTask = async (req, res) => {
     return sendError(res, 404, 'Task not found');
   }
 
-  // Members can update only the status of their assigned tasks.
   const updates = {};
 
+  // Members can update only task status.
   if (req.user.role === 'member') {
     if (Object.keys(body).some((key) => key !== 'status')) {
       return sendError(res, 403, 'Members can only update task status');
@@ -234,7 +264,10 @@ exports.updateTask = async (req, res) => {
     const updatedTask = await Task.findOneAndUpdate(
       filter,
       { $set: updates },
-      { new: true, runValidators: true }
+      {
+        returnDocument: 'after',
+        runValidators: true,
+      }
     );
 
     return res.status(200).json({

@@ -1,7 +1,14 @@
+
 const mongoose = require('mongoose');
 const Project = require('./project.model');
 const Task = require('../tasks/task.model');
 const { sendError } = require('../../utils/auth');
+
+const VALID_PROJECT_STATUSES = [
+  'active',
+  'completed',
+  'archived',
+];
 
 // CREATE PROJECT
 exports.createProject = async (req, res) => {
@@ -9,7 +16,24 @@ exports.createProject = async (req, res) => {
   const { name, description, status } = body;
 
   if (!name || typeof name !== 'string' || name.trim().length < 2) {
-    return sendError(res, 400, 'Project name must contain at least 2 characters');
+    return sendError(
+      res,
+      400,
+      'Project name must contain at least 2 characters'
+    );
+  }
+
+  // Reject null or invalid status.
+  if (
+    status === null ||
+    (status !== undefined &&
+      !VALID_PROJECT_STATUSES.includes(status))
+  ) {
+    return sendError(
+      res,
+      400,
+      'Invalid project status. Allowed values: active, completed, archived'
+    );
   }
 
   try {
@@ -29,6 +53,7 @@ exports.createProject = async (req, res) => {
     if (error.name === 'ValidationError') {
       return sendError(res, 400, error.message);
     }
+
     throw error;
   }
 };
@@ -37,7 +62,9 @@ exports.createProject = async (req, res) => {
 exports.getProjects = async (req, res) => {
   const projects = await Project.find({
     tenantId: req.tenantId,
-  }).sort({ createdAt: -1 });
+  }).sort({
+    createdAt: -1,
+  });
 
   return res.status(200).json({
     count: projects.length,
@@ -62,7 +89,9 @@ exports.getProjectById = async (req, res) => {
     return sendError(res, 404, 'Project not found');
   }
 
-  return res.status(200).json({ project });
+  return res.status(200).json({
+    project,
+  });
 };
 
 // UPDATE PROJECT
@@ -79,14 +108,39 @@ exports.updateProject = async (req, res) => {
     name !== undefined &&
     (typeof name !== 'string' || name.trim().length < 2)
   ) {
-    return sendError(res, 400, 'Project name must contain at least 2 characters');
+    return sendError(
+      res,
+      400,
+      'Project name must contain at least 2 characters'
+    );
+  }
+
+  // Reject null or invalid status.
+  if (
+    status === null ||
+    (status !== undefined &&
+      !VALID_PROJECT_STATUSES.includes(status))
+  ) {
+    return sendError(
+      res,
+      400,
+      'Invalid project status. Allowed values: active, completed, archived'
+    );
   }
 
   const updates = {};
 
-  if (name !== undefined) updates.name = name.trim();
-  if (description !== undefined) updates.description = description;
-  if (status !== undefined) updates.status = status;
+  if (name !== undefined) {
+    updates.name = name.trim();
+  }
+
+  if (description !== undefined) {
+    updates.description = description;
+  }
+
+  if (status !== undefined) {
+    updates.status = status;
+  }
 
   if (Object.keys(updates).length === 0) {
     return sendError(res, 400, 'Provide at least one field to update');
@@ -94,9 +148,17 @@ exports.updateProject = async (req, res) => {
 
   try {
     const project = await Project.findOneAndUpdate(
-      { _id: id, tenantId: req.tenantId },
-      { $set: updates },
-      { new: true, runValidators: true }
+      {
+        _id: id,
+        tenantId: req.tenantId,
+      },
+      {
+        $set: updates,
+      },
+      {
+        returnDocument: 'after',
+        runValidators: true,
+      }
     );
 
     if (!project) {
@@ -111,6 +173,7 @@ exports.updateProject = async (req, res) => {
     if (error.name === 'ValidationError') {
       return sendError(res, 400, error.message);
     }
+
     throw error;
   }
 };
