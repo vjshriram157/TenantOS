@@ -6,6 +6,9 @@ import Navbar from './components/Navbar'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
+import Projects from './pages/Projects'
+import Branding from './pages/Branding'
+import Tasks from './pages/Tasks'
 import './index.css'
 
 function ProtectedRoute({ children }) {
@@ -38,6 +41,36 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <ProtectedRoute>
                 <WorkspaceLayout activeTab="Overview">
                   <Dashboard />
+                </WorkspaceLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/projects"
+            element={
+              <ProtectedRoute>
+                <WorkspaceLayout activeTab="Projects">
+                  <Projects />
+                </WorkspaceLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/branding"
+            element={
+              <ProtectedRoute>
+                <WorkspaceLayout activeTab="Branding">
+                  <Branding />
+                </WorkspaceLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/tasks"
+            element={
+              <ProtectedRoute>
+                <WorkspaceLayout activeTab="Tasks">
+                  <Tasks />
                 </WorkspaceLayout>
               </ProtectedRoute>
             }

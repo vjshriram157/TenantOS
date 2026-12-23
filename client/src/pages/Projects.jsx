@@ -234,7 +234,7 @@ export default function Projects() {
                     <div className="flex items-center justify-between gap-2 border-t border-[#1F1F23] pt-3 text-xs text-[#A1A1AA]">
                       <span className="inline-flex items-center gap-1">
                         <CheckCircle2 className="h-3.5 w-3.5 text-[#84CC16]" />
-                        <span>{project.taskCount ?? 0} tasks</span>
+                        <span>{project.createdAt ? new Date(project.createdAt).toLocaleDateString() : 'Active workspace'}</span>
                       </span>
 
                       {canModify && (
