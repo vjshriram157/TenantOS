@@ -74,10 +74,10 @@ exports.createTask = async (req, res) => {
   }
 };
 
-// GET ALL TASKS
+// GET ALL TASKS WITH FILTERS
 exports.getTasks = async (req, res) => {
-  // Only projectId is supported as a query parameter.
-  const allowedQueryParams = ['projectId'];
+  // Only projectId and status are supported.
+  const allowedQueryParams = ['projectId', 'status'];
   const queryKeys = Object.keys(req.query);
 
   const hasInvalidQuery = queryKeys.some(
@@ -88,7 +88,7 @@ exports.getTasks = async (req, res) => {
     return sendError(
       res,
       400,
-      'Invalid query parameters. Only projectId is allowed.'
+      'Invalid query parameters. Only projectId and status are allowed.'
     );
   }
 
@@ -96,6 +96,7 @@ exports.getTasks = async (req, res) => {
     tenantId: req.tenantId,
   };
 
+  // Filter by project ID
   if (req.query.projectId !== undefined) {
     const projectId = req.query.projectId;
 
@@ -107,6 +108,25 @@ exports.getTasks = async (req, res) => {
     }
 
     filter.projectId = projectId;
+  }
+
+  // Filter by task status
+  if (req.query.status !== undefined) {
+    const allowedStatuses = ['todo', 'in-progress', 'completed'];
+    const status = req.query.status;
+
+    if (
+      typeof status !== 'string' ||
+      !allowedStatuses.includes(status)
+    ) {
+      return sendError(
+        res,
+        400,
+        'Invalid status. Allowed values: todo, in-progress, completed.'
+      );
+    }
+
+    filter.status = status;
   }
 
   // Members can see tasks assigned to them or created by them.
