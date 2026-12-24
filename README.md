@@ -40,3 +40,11 @@ TenantOS uses a shared-application, shared-database model with tenant isolation 
 
 - `main` holds the shared, reviewed scaffold.
 - Each member works on their own `intern-<name>` branch and merges into `main` through pull requests.
+
+## Projects and Tasks API
+
+- Project CRUD operations
+- Task CRUD operations
+- Tenant-level data isolation
+- Role-based access control
+- Input and query validation
