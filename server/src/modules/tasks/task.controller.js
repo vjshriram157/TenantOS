@@ -76,8 +76,8 @@ exports.createTask = async (req, res) => {
 
 // GET ALL TASKS WITH FILTERS
 exports.getTasks = async (req, res) => {
-  // Only projectId and status are supported.
-  const allowedQueryParams = ['projectId', 'status'];
+  // Supported query parameters.
+  const allowedQueryParams = ['projectId', 'status', 'priority'];
   const queryKeys = Object.keys(req.query);
 
   const hasInvalidQuery = queryKeys.some(
@@ -88,7 +88,7 @@ exports.getTasks = async (req, res) => {
     return sendError(
       res,
       400,
-      'Invalid query parameters. Only projectId and status are allowed.'
+      'Invalid query parameters. Only projectId, status and priority are allowed.'
     );
   }
 
@@ -127,6 +127,25 @@ exports.getTasks = async (req, res) => {
     }
 
     filter.status = status;
+  }
+
+  // Filter by task priority
+  if (req.query.priority !== undefined) {
+    const allowedPriorities = ['low', 'medium', 'high'];
+    const priority = req.query.priority;
+
+    if (
+      typeof priority !== 'string' ||
+      !allowedPriorities.includes(priority)
+    ) {
+      return sendError(
+        res,
+        400,
+        'Invalid priority. Allowed values: low, medium, high.'
+      );
+    }
+
+    filter.priority = priority;
   }
 
   // Members can see tasks assigned to them or created by them.
