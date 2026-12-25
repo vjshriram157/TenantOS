@@ -8,13 +8,13 @@ const PRIORITY_OPTIONS = ['low', 'medium', 'high'];
 
 const STATUS_BADGES = {
   todo: 'bg-[#27272A] text-[#E4E4E7]',
-  'in-progress': 'bg-[#8B5CF6] text-white',
+  'in-progress': 'bg-brand text-on-brand',
   done: 'bg-[#84CC16] text-[#09090B]',
 };
 
 const PRIORITY_BADGES = {
   low: 'border-[#27272A] text-[#A1A1AA]',
-  medium: 'border-[#8B5CF6]/40 text-[#C4B5FD]',
+  medium: 'border-brand/40 text-brand-pale',
   high: 'border-[#EA580C]/40 text-[#FDBA74]',
 };
 
@@ -144,7 +144,7 @@ export default function Tasks() {
             value={selectedProjectId}
             onChange={handleFilterChange}
             aria-label="Filter tasks by project"
-            className="rounded-full border border-[#27272A] bg-[#111114] px-3.5 py-2 text-xs text-white focus:border-[#8B5CF6] focus:outline-none"
+            className="rounded-full border border-[#27272A] bg-[#111114] px-3.5 py-2 text-xs text-white focus:border-brand focus:outline-none"
           >
             <option value="">All Projects</option>
             {projects.map((p) => {
@@ -177,7 +177,7 @@ export default function Tasks() {
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <article className="flex flex-col gap-4 rounded-2xl border border-[#27272A] bg-[#111114] p-5 lg:col-span-4">
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9] text-white">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand to-brand-deep text-on-brand">
               <Plus className="h-4 w-4" />
             </span>
             <div>
@@ -197,7 +197,7 @@ export default function Tasks() {
                 onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
                 placeholder="e.g. Set up Mongo indexes"
                 required
-                className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-xs text-white focus:border-[#8B5CF6] focus:outline-none"
+                className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-xs text-white focus:border-brand focus:outline-none"
               />
             </label>
 
@@ -206,7 +206,7 @@ export default function Tasks() {
               <select
                 value={form.projectId}
                 onChange={(e) => setForm((prev) => ({ ...prev, projectId: e.target.value }))}
-                className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-xs text-white focus:border-[#8B5CF6] focus:outline-none"
+                className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-xs text-white focus:border-brand focus:outline-none"
               >
                 {projects.length === 0 ? (
                   <option value="">No projects available</option>
@@ -231,7 +231,7 @@ export default function Tasks() {
                 value={form.description}
                 onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
                 placeholder="Details or acceptance criteria..."
-                className="w-full resize-none rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-xs text-white focus:border-[#8B5CF6] focus:outline-none"
+                className="w-full resize-none rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-xs text-white focus:border-brand focus:outline-none"
               />
             </label>
 
@@ -241,7 +241,7 @@ export default function Tasks() {
                 <select
                   value={form.status}
                   onChange={(e) => setForm((prev) => ({ ...prev, status: e.target.value }))}
-                  className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-xs text-white focus:border-[#8B5CF6] focus:outline-none"
+                  className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-xs text-white focus:border-brand focus:outline-none"
                 >
                   {STATUS_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>
@@ -256,7 +256,7 @@ export default function Tasks() {
                 <select
                   value={form.priority}
                   onChange={(e) => setForm((prev) => ({ ...prev, priority: e.target.value }))}
-                  className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-xs text-white focus:border-[#8B5CF6] focus:outline-none"
+                  className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-xs text-white focus:border-brand focus:outline-none"
                 >
                   {PRIORITY_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>
@@ -270,7 +270,7 @@ export default function Tasks() {
             <button
               type="submit"
               disabled={creating}
-              className="mt-1 inline-flex w-full items-center justify-center rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] px-4 py-2 text-xs font-medium text-white shadow-[0_0_24px_rgba(139,92,246,0.35)] hover:opacity-95 disabled:opacity-50"
+              className="mt-1 inline-flex w-full items-center justify-center rounded-full bg-gradient-to-r from-brand to-brand-deep px-4 py-2 text-xs font-medium text-on-brand shadow-[0_0_24px_var(--tenant-primary-glow)] hover:opacity-95 disabled:opacity-50"
             >
               {creating ? 'Creating...' : 'Create Task'}
             </button>
@@ -280,7 +280,7 @@ export default function Tasks() {
         <article className="flex flex-col gap-4 rounded-2xl border border-[#27272A] bg-[#111114] p-5 lg:col-span-8">
           <div className="flex items-center justify-between border-b border-[#1F1F23] pb-3">
             <div className="flex items-center gap-2">
-              <CheckSquare className="h-4 w-4 text-[#A78BFA]" />
+              <CheckSquare className="h-4 w-4 text-brand-soft" />
               <h2 className="text-sm font-semibold text-white">Workspace Tasks</h2>
             </div>
             <span className="font-mono text-xs text-[#A1A1AA]">
@@ -341,7 +341,7 @@ export default function Tasks() {
                         value={status}
                         aria-label={`Change status for ${task.title}`}
                         onChange={(e) => handleStatusChange(id, e.target.value)}
-                        className="rounded border border-[#27272A] bg-[#111114] px-2 py-1 text-[11px] text-white focus:border-[#8B5CF6] focus:outline-none"
+                        className="rounded border border-[#27272A] bg-[#111114] px-2 py-1 text-[11px] text-white focus:border-brand focus:outline-none"
                       >
                         {STATUS_OPTIONS.map((opt) => (
                           <option key={opt} value={opt}>

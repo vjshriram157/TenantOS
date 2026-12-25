@@ -9,6 +9,7 @@ import {
   User,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTenant } from '../context/TenantContext';
 import ThemeToggle from './ThemeToggle';
 
 const TABS = [
@@ -19,17 +20,17 @@ const TABS = [
 ];
 
 export default function Navbar({ activeTab = 'Overview', onTabChange, onLogout }) {
-  const { tenantId, user } = useAuth();
-  const slug = (tenantId || 'abc').toLowerCase();
+  const { user } = useAuth();
+  const { slug, companyName } = useTenant();
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1F1F23] px-6 py-4">
       <div className="flex items-center gap-4">
         <a href="#overview" className="flex items-center gap-2 text-white">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9] shadow-[0_0_16px_rgba(139,92,246,0.45)]">
-            <Shield className="h-4 w-4 text-white" />
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-brand to-brand-deep text-on-brand shadow-[0_0_16px_var(--tenant-primary-glow)]">
+            <span className="text-sm font-semibold uppercase">{companyName.charAt(0)}</span>
           </span>
-          <span className="text-base font-semibold tracking-tight">TenantOS</span>
+          <span className="text-base font-semibold tracking-tight">{companyName}</span>
         </a>
 
         <button
@@ -38,7 +39,7 @@ export default function Navbar({ activeTab = 'Overview', onTabChange, onLogout }
           className="hidden items-center gap-2 rounded-full border border-[#27272A] bg-[#111114] px-4 py-1 text-xs text-[#A1A1AA] transition-colors hover:text-white sm:inline-flex"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-[#84CC16]" />
-          <span className="font-mono">ABC Corp · {slug}.tenantos.io</span>
+          <span className="font-mono">{slug}.tenantos.io</span>
           <ChevronsUpDown className="h-3.5 w-3.5" />
         </button>
       </div>
@@ -85,7 +86,7 @@ export default function Navbar({ activeTab = 'Overview', onTabChange, onLogout }
           className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#27272A] bg-[#111114] text-[#A1A1AA] hover:text-white"
         >
           <Bell className="h-4 w-4" />
-          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#8B5CF6]" />
+          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-brand" />
         </button>
 
         <ThemeToggle />
@@ -93,7 +94,7 @@ export default function Navbar({ activeTab = 'Overview', onTabChange, onLogout }
         <button
           type="button"
           aria-label="Account profile"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9] text-white ring-2 ring-[#8B5CF6] shadow-[0_0_20px_rgba(139,92,246,0.55)]"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-deep text-on-brand ring-2 ring-brand shadow-[0_0_20px_var(--tenant-primary-glow)]"
         >
           <User className="h-4 w-4" />
         </button>

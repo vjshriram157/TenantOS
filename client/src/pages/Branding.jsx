@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Palette, Upload, Code, ShieldCheck } from 'lucide-react';
 import api from '../utils/api';
 import { useAuth } from '../context/AuthContext';
+import { useTenant } from '../context/TenantContext';
+import { applyBrandColor, isHexColor } from '../lib/theme';
 
 const ACCENTS = [
   { name: 'Violet', hex: '#8B5CF6' },
@@ -12,18 +14,24 @@ const ACCENTS = [
 const RADII = ['8px', '12px', '16px'];
 
 export default function Branding() {
-  const { tenantId, user } = useAuth();
-  const slug = (tenantId || 'abc').toLowerCase();
+  const { user } = useAuth();
+  const { slug, companyName, primaryColor: savedColor, setTenant } = useTenant();
   const canEdit = user?.role === 'owner' || user?.role === 'admin';
 
-  const [primaryColor, setPrimaryColor] = useState('#8B5CF6');
+  const [primaryColor, setPrimaryColor] = useState(savedColor);
   const [cardRadius, setCardRadius] = useState('16px');
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState('');
 
-  function applyColor(hex) {
-    setPrimaryColor(hex);
-    document.documentElement.style.setProperty('--tenant-primary', hex);
+  // Start from the saved colour, and drop an unsaved preview when leaving the page.
+  useEffect(() => {
+    setPrimaryColor(savedColor);
+    return () => applyBrandColor(savedColor);
+  }, [savedColor]);
+
+  function applyColor(value) {
+    setPrimaryColor(value);
+    if (isHexColor(value)) applyBrandColor(value);
   }
 
   function applyRadius(radius) {
@@ -39,9 +47,10 @@ export default function Branding() {
     setSaving(true);
     setStatus('');
     try {
-      await api.patch('/tenants/me', {
+      const res = await api.patch('/tenants/me', {
         branding: { primaryColor },
       });
+      setTenant(res.tenant);
       setStatus('Theme saved to workspace.');
     } catch (err) {
       setStatus(err.message || 'Could not save theme (check backend connection).');
@@ -61,7 +70,7 @@ export default function Branding() {
           type="button"
           onClick={handleSave}
           disabled={saving || !canEdit}
-          className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] px-5 py-2 text-xs font-medium text-white shadow-[0_0_24px_rgba(139,92,246,0.4)] hover:opacity-95 disabled:opacity-50"
+          className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-brand to-brand-deep px-5 py-2 text-xs font-medium text-on-brand shadow-[0_0_24px_var(--tenant-primary-glow)] hover:opacity-95 disabled:opacity-50"
         >
           {saving ? 'Saving...' : 'Save Theme'}
         </button>
@@ -89,11 +98,11 @@ export default function Branding() {
           <div className="flex flex-col gap-2">
             <label className="text-xs font-medium text-white">Workspace Logo</label>
             <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#27272A] bg-[#09090B] p-5 text-center">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#27272A] bg-[#111114] text-[#A78BFA]">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#27272A] bg-[#111114] text-brand-soft">
                 <Upload className="h-4 w-4" />
               </span>
               <p className="text-xs font-medium text-white">Drop SVG or PNG logo here</p>
-              <p className="text-xs text-[#A1A1AA]">Recommended 256×256px · Max 2MB</p>
+              <p className="text-xs text-[#A1A1AA]">Recommended 256Ã—256px Â· Max 2MB</p>
             </div>
           </div>
 
@@ -111,7 +120,7 @@ export default function Branding() {
                     type="button"
                     onClick={() => applyColor(item.hex)}
                     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs ${
-                      active ? 'border-[#8B5CF6] bg-[#18181B] text-white' : 'border-[#27272A] bg-[#09090B] text-[#A1A1AA]'
+                      active ? 'border-brand bg-[#18181B] text-white' : 'border-[#27272A] bg-[#09090B] text-[#A1A1AA]'
                     }`}
                   >
                     <span className="h-3 w-3 rounded-full" style={{ backgroundColor: item.hex }} />
@@ -125,15 +134,9 @@ export default function Branding() {
               <input
                 type="text"
                 value={primaryColor}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setPrimaryColor(val);
-                  if (/^#[0-9A-Fa-f]{6}$/.test(val.trim())) {
-                    document.documentElement.style.setProperty('--tenant-primary', val.trim());
-                  }
-                }}
+                onChange={(e) => applyColor(e.target.value.trim())}
                 aria-label="Primary accent hex color"
-                className="flex-1 rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 font-mono text-xs text-white focus:border-[#8B5CF6] focus:outline-none"
+                className="flex-1 rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 font-mono text-xs text-white focus:border-brand focus:outline-none"
               />
             </div>
           </div>
@@ -149,7 +152,7 @@ export default function Branding() {
                     type="button"
                     onClick={() => applyRadius(r)}
                     className={`rounded-lg border py-2 font-mono text-xs ${
-                      active ? 'border-[#8B5CF6] bg-[#18181B] text-white' : 'border-[#27272A] bg-[#09090B] text-[#A1A1AA]'
+                      active ? 'border-brand bg-[#18181B] text-white' : 'border-[#27272A] bg-[#09090B] text-[#A1A1AA]'
                     }`}
                   >
                     {r}
@@ -177,7 +180,7 @@ export default function Branding() {
                 <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#09090B]" style={{ backgroundColor: primaryColor }}>
                   <Palette className="h-4 w-4" />
                 </span>
-                <span className="text-sm font-semibold text-white">ABC Corp</span>
+                <span className="text-sm font-semibold text-white">{companyName}</span>
                 <span className="font-mono text-xs text-[#A1A1AA]">{slug}.tenantos.io</span>
               </div>
               <div className="flex items-center gap-1 text-xs">
@@ -189,7 +192,7 @@ export default function Branding() {
 
             <div className="flex flex-1 flex-col justify-between gap-4 p-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-lg font-semibold text-white">TenantOS Workspace Overview</span>
+                <span className="text-lg font-semibold text-white">{companyName} Workspace Overview</span>
                 <span className="rounded-full px-4 py-1.5 text-xs font-medium text-[#09090B]" style={{ backgroundColor: primaryColor }}>
                   + Invite User
                 </span>
@@ -200,7 +203,7 @@ export default function Branding() {
                   <span className="text-xs text-[#A1A1AA]">Active Tenant Users</span>
                   <div className="mt-2 flex items-center gap-2">
                     <span className="text-2xl font-semibold text-white tabular-nums">1,248</span>
-                    <span className="rounded-full bg-[#84CC16] px-2 py-0.5 text-xs font-medium text-[#09090B]">? +12%</span>
+                    <span className="rounded-full bg-[#84CC16] px-2 py-0.5 text-xs font-medium text-[#09090B]">â–² +12%</span>
                   </div>
                 </div>
                 <div className="border border-[#27272A] bg-[#111114] p-4" style={{ borderRadius: cardRadius }}>
@@ -219,7 +222,7 @@ export default function Branding() {
                 <span className="font-mono text-xs text-[#A1A1AA]">
                   :root {'{'} --tenant-primary: {primaryColor}; --card-radius: {cardRadius}; {'}'}
                 </span>
-                <Code className="h-4 w-4 text-[#A78BFA]" />
+                <Code className="h-4 w-4 text-brand-soft" />
               </div>
             </div>
           </div>

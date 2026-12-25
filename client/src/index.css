@@ -1,10 +1,23 @@
 @import "tailwindcss";
 
+/* Brand utilities (bg-brand, text-on-brand...) follow the tenant colour at runtime. */
+@theme inline {
+  --color-brand: var(--tenant-primary);
+  --color-brand-deep: var(--tenant-primary-deep);
+  --color-brand-soft: var(--tenant-primary-soft);
+  --color-brand-pale: var(--tenant-primary-pale);
+  --color-brand-ink: var(--tenant-primary-ink);
+  --color-on-brand: var(--tenant-on-primary);
+}
+
 :root {
   --tenant-primary: #8B5CF6;
-  --tenant-primary-deep: #6D28D9;
-  --tenant-primary-glow: rgba(139, 92, 246, 0.35);
-  --preview-primary: #8B5CF6;
+  --tenant-on-primary: #FFFFFF;
+  --tenant-primary-deep: color-mix(in oklab, var(--tenant-primary) 75%, black);
+  --tenant-primary-soft: color-mix(in oklab, var(--tenant-primary) 75%, white);
+  --tenant-primary-pale: color-mix(in oklab, var(--tenant-primary) 40%, white);
+  --tenant-primary-ink: color-mix(in oklab, var(--tenant-primary) 35%, black);
+  --tenant-primary-glow: color-mix(in srgb, var(--tenant-primary) 38%, transparent);
   --preview-radius: 16px;
 }
 
@@ -114,15 +127,8 @@ html.light .text-white {
 html.light .text-\[\#A1A1AA\] {
   color: #52525B !important;
 }
-html.light .text-\[\#A78BFA\] {
-  color: #6D28D9 !important;
-}
-
-/* Keep white text inside violet gradient buttons/cards */
-html.light .from-\[\#8B5CF6\].to-\[\#6D28D9\],
-html.light .from-\[\#8B5CF6\].to-\[\#6D28D9\] .text-white,
-html.light .bg-\[\#8B5CF6\].text-white {
-  color: #FFFFFF !important;
+html.light .text-brand-soft {
+  color: color-mix(in oklab, var(--tenant-primary) 60%, black);
 }
 
 /* Active tab pill flips to dark ink on light mode */

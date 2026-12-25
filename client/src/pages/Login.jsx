@@ -3,12 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Check, Eye, EyeOff, Palette, Shield, ShieldCheck } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
-import { getTenantSlug } from '../lib/tenant';
+import { useTenant } from '../context/TenantContext';
 
 export default function Login() {
   const navigate = useNavigate();
   const { login, loading, error } = useAuth();
-  const tenant = getTenantSlug() || 'abc';
+  const { slug, companyName } = useTenant();
 
   const [form, setForm] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
@@ -37,21 +37,21 @@ export default function Login() {
         <section aria-label="Tenant sign in form" className="flex flex-col justify-between gap-6 p-6 lg:col-span-6 lg:p-8">
           <header className="flex flex-wrap items-center justify-between gap-2">
             <a href="#login" className="flex items-center gap-2 text-white">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9]">
-                <Shield className="h-4 w-4 text-white" />
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-brand to-brand-deep text-on-brand">
+                <span className="text-sm font-semibold uppercase">{companyName.charAt(0)}</span>
               </span>
-              <span className="text-base font-semibold tracking-tight">TenantOS</span>
+              <span className="text-base font-semibold tracking-tight">{companyName}</span>
             </a>
 
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#27272A] bg-[#111114] px-4 py-1 font-mono text-xs text-[#A1A1AA]">
               <span className="h-2 w-2 rounded-full bg-[#84CC16]" />
-              {tenant}.tenantos.io
+              {slug}.tenantos.io
             </span>
           </header>
 
           <div className="flex flex-col gap-5">
             <div>
-              <h1 className="text-2xl font-semibold tracking-tight text-white">Sign in to ABC Corp</h1>
+              <h1 className="text-2xl font-semibold tracking-tight text-white">Sign in to {companyName}</h1>
               <p className="text-[13px] text-[#A1A1AA]">Isolated multi-tenant workspace</p>
             </div>
 
@@ -62,18 +62,18 @@ export default function Login() {
                   type="email"
                   name="email"
                   autoComplete="email"
-                  placeholder="alex.chen@abc.io"
+                  placeholder="you@company.com"
                   value={form.email}
                   onChange={update}
                   required
-                  className="w-full rounded-lg border border-[#27272A] bg-[#111114] px-4 py-2 text-[13px] text-white placeholder:text-[#A1A1AA]/60 focus:border-[#8B5CF6] focus:outline-none"
+                  className="w-full rounded-lg border border-[#27272A] bg-[#111114] px-4 py-2 text-[13px] text-white placeholder:text-[#A1A1AA]/60 focus:border-brand focus:outline-none"
                 />
               </label>
 
               <label className="flex flex-col gap-1 text-xs font-medium text-white">
                 <span className="flex items-center justify-between">
                   <span>Password</span>
-                  <a href="#reset" className="text-[#A78BFA] hover:text-[#C4B5FD]">
+                  <a href="#reset" className="text-brand-soft hover:text-brand-pale">
                     Forgot password?
                   </a>
                 </span>
@@ -86,7 +86,7 @@ export default function Login() {
                     value={form.password}
                     onChange={update}
                     required
-                    className="w-full rounded-lg border border-[#27272A] bg-[#111114] py-2 pl-4 pr-10 text-[13px] text-white placeholder:text-[#A1A1AA]/60 focus:border-[#8B5CF6] focus:outline-none"
+                    className="w-full rounded-lg border border-[#27272A] bg-[#111114] py-2 pl-4 pr-10 text-[13px] text-white placeholder:text-[#A1A1AA]/60 focus:border-brand focus:outline-none"
                   />
                   <button
                     type="button"
@@ -108,7 +108,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-1 inline-flex w-full items-center justify-center rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] px-5 py-2 text-[13px] font-medium text-white shadow-[0_0_24px_rgba(139,92,246,0.4)] hover:opacity-95 disabled:opacity-60"
+                className="mt-1 inline-flex w-full items-center justify-center rounded-full bg-gradient-to-r from-brand to-brand-deep px-5 py-2 text-[13px] font-medium text-on-brand shadow-[0_0_24px_var(--tenant-primary-glow)] hover:opacity-95 disabled:opacity-60"
               >
                 {loading ? 'Signing in...' : 'Sign In'}
               </button>
@@ -131,34 +131,34 @@ export default function Login() {
 
           <footer className="text-xs text-[#A1A1AA]">
             New organization?{' '}
-            <Link to="/register" className="font-medium text-[#A78BFA] hover:text-[#C4B5FD]">
+            <Link to="/register" className="font-medium text-brand-soft hover:text-brand-pale">
               Create a workspace
             </Link>
           </footer>
         </section>
 
         <aside className="flex flex-col justify-between gap-4 border-t border-[#27272A] bg-[#111114] p-6 lg:col-span-6 lg:border-l lg:border-t-0 lg:p-8">
-          <article className="relative flex min-h-[240px] flex-1 flex-col justify-between gap-5 overflow-hidden rounded-2xl bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9] p-6 text-white shadow-[0_0_36px_rgba(139,92,246,0.3)]">
+          <article className="relative flex min-h-[240px] flex-1 flex-col justify-between gap-5 overflow-hidden rounded-2xl bg-gradient-to-br from-brand to-brand-deep p-6 text-on-brand shadow-[0_0_36px_var(--tenant-primary-glow)]">
             <header className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#2E1065] px-4 py-1 text-xs text-[#E9DDFF]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-brand-ink px-4 py-1 text-xs text-brand-pale">
                 <Palette className="h-3.5 w-3.5" />
                 <span>Dynamic Theme</span>
               </span>
-              <span className="rounded-full bg-[#2E1065]/90 px-2.5 py-1 font-mono text-xs text-[#E9DDFF]">
+              <span className="rounded-full bg-brand-ink/90 px-2.5 py-1 font-mono text-xs text-brand-pale">
                 --tenant-primary
               </span>
             </header>
 
             <div className="flex flex-col gap-2">
-              <h2 className="text-2xl font-semibold">ABC Corp · White-Label Theme Active</h2>
-              <p className="text-[13px] text-white/90">
+              <h2 className="text-2xl font-semibold">{companyName} · White-Label Theme Active</h2>
+              <p className="text-[13px] opacity-90">
                 Scoped CSS variables, custom domain routing, and tenant-level SAML enforcement are synced for this workspace.
               </p>
             </div>
 
             <footer className="flex items-center gap-1 pt-1">
               {Array.from({ length: 8 }).map((_, i) => (
-                <span key={i} className={`h-2.5 flex-1 rounded ${i < 6 ? 'bg-white' : 'bg-white/30'}`} />
+                <span key={i} className={`h-2.5 flex-1 rounded ${i < 6 ? 'bg-on-brand' : 'bg-on-brand/30'}`} />
               ))}
             </footer>
           </article>
@@ -187,7 +187,7 @@ export default function Login() {
 
           <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#27272A] bg-[#09090B] p-4">
             <div className="flex items-center gap-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#8B5CF6]/40 bg-[#2E1065] text-[#E9DDFF]">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-brand/40 bg-brand-ink text-brand-pale">
                 <Shield className="h-4 w-4" />
               </span>
               <div>

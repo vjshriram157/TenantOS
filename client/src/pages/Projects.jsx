@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 
 const STATUS_BADGES = {
   active: 'bg-[#84CC16] text-[#09090B]',
-  completed: 'bg-[#8B5CF6] text-white',
+  completed: 'bg-brand text-on-brand',
   archived: 'bg-[#27272A] text-[#A1A1AA]',
 };
 
@@ -116,7 +116,7 @@ export default function Projects() {
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <article className="flex flex-col gap-4 rounded-2xl border border-[#27272A] bg-[#111114] p-5 lg:col-span-4">
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9] text-white">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand to-brand-deep text-on-brand">
               <Plus className="h-4 w-4" />
             </span>
             <div>
@@ -139,7 +139,7 @@ export default function Projects() {
                 onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
                 placeholder="e.g. Q1 Billing Migration"
                 required
-                className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-xs text-white focus:border-[#8B5CF6] focus:outline-none disabled:opacity-50"
+                className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-xs text-white focus:border-brand focus:outline-none disabled:opacity-50"
               />
             </label>
 
@@ -152,7 +152,7 @@ export default function Projects() {
                 disabled={!canModify || creating}
                 onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
                 placeholder="Brief goal or scope..."
-                className="w-full resize-none rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-xs text-white focus:border-[#8B5CF6] focus:outline-none disabled:opacity-50"
+                className="w-full resize-none rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-xs text-white focus:border-brand focus:outline-none disabled:opacity-50"
               />
             </label>
 
@@ -162,7 +162,7 @@ export default function Projects() {
                 value={form.status}
                 disabled={!canModify || creating}
                 onChange={(e) => setForm((prev) => ({ ...prev, status: e.target.value }))}
-                className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-xs text-white focus:border-[#8B5CF6] focus:outline-none disabled:opacity-50"
+                className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-xs text-white focus:border-brand focus:outline-none disabled:opacity-50"
               >
                 {STATUS_OPTIONS.map((opt) => (
                   <option key={opt} value={opt}>
@@ -175,7 +175,7 @@ export default function Projects() {
             <button
               type="submit"
               disabled={!canModify || creating}
-              className="mt-1 inline-flex w-full items-center justify-center rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] px-4 py-2 text-xs font-medium text-white shadow-[0_0_24px_rgba(139,92,246,0.35)] hover:opacity-95 disabled:opacity-50"
+              className="mt-1 inline-flex w-full items-center justify-center rounded-full bg-gradient-to-r from-brand to-brand-deep px-4 py-2 text-xs font-medium text-on-brand shadow-[0_0_24px_var(--tenant-primary-glow)] hover:opacity-95 disabled:opacity-50"
             >
               {creating ? 'Creating...' : 'Create Project'}
             </button>
@@ -185,7 +185,7 @@ export default function Projects() {
         <article className="flex flex-col gap-4 rounded-2xl border border-[#27272A] bg-[#111114] p-5 lg:col-span-8">
           <div className="flex items-center justify-between border-b border-[#1F1F23] pb-3">
             <div className="flex items-center gap-2">
-              <FolderKanban className="h-4 w-4 text-[#A78BFA]" />
+              <FolderKanban className="h-4 w-4 text-brand-soft" />
               <h2 className="text-sm font-semibold text-white">Workspace Projects</h2>
             </div>
             <span className="font-mono text-xs text-[#A1A1AA]">
@@ -243,7 +243,7 @@ export default function Projects() {
                             value={status}
                             aria-label={`Change status for ${project.name}`}
                             onChange={(e) => handleStatusChange(id, e.target.value)}
-                            className="rounded border border-[#27272A] bg-[#111114] px-2 py-1 text-[11px] text-white focus:border-[#8B5CF6] focus:outline-none"
+                            className="rounded border border-[#27272A] bg-[#111114] px-2 py-1 text-[11px] text-white focus:border-brand focus:outline-none"
                           >
                             {STATUS_OPTIONS.map((opt) => (
                               <option key={opt} value={opt}>

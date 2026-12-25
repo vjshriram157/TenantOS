@@ -1,4 +1,5 @@
 ﻿import { useEffect, useRef } from 'react';
+import { useTenant } from '../context/TenantContext';
 import {
   Activity,
   ArrowUpRight,
@@ -24,12 +25,13 @@ const HEATMAP_ROWS = [
 
 const HEATMAP_CLASS = {
   hatch: 'heatmap-hatch',
-  container: 'bg-[#2E1065]',
-  violet: 'bg-[#8B5CF6]',
-  lavender: 'bg-[#A78BFA]',
+  container: 'bg-brand-ink',
+  violet: 'bg-brand',
+  lavender: 'bg-brand-soft',
 };
 
 export default function Dashboard({ onInviteClick }) {
+  const { slug, companyName } = useTenant();
   const ticksRef = useRef(null);
 
   useEffect(() => {
@@ -52,7 +54,7 @@ export default function Dashboard({ onInviteClick }) {
       rect.setAttribute('rx', '5');
       rect.setAttribute('transform', `rotate(${angleDeg + 90})`);
       if (i < litTicks) {
-        rect.setAttribute('fill', i > 14 ? '#A78BFA' : '#8B5CF6');
+        rect.setAttribute('fill', i > 14 ? 'var(--tenant-primary-soft)' : 'var(--tenant-primary)');
       } else {
         rect.setAttribute('fill', isLight ? '#E4E4E7' : '#27272A');
       }
@@ -63,7 +65,7 @@ export default function Dashboard({ onInviteClick }) {
   return (
     <main className="mx-auto flex max-w-[1360px] flex-col gap-4 px-6 py-5">
       <div className="flex flex-wrap items-center justify-between gap-4 pb-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-white">TenantOS Workspace Overview</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-white">{companyName} Workspace Overview</h1>
 
         <div className="flex items-center gap-2">
           <button
@@ -78,7 +80,7 @@ export default function Dashboard({ onInviteClick }) {
           <button
             type="button"
             onClick={onInviteClick}
-            className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] px-5 py-2 text-xs font-medium text-white shadow-[0_0_24px_rgba(139,92,246,0.4)] hover:opacity-95"
+            className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-brand to-brand-deep px-5 py-2 text-xs font-medium text-on-brand shadow-[0_0_24px_var(--tenant-primary-glow)] hover:opacity-95"
           >
             + Invite User
           </button>
@@ -154,12 +156,12 @@ export default function Dashboard({ onInviteClick }) {
                 <svg viewBox="0 0 540 205" className="h-auto w-full overflow-visible" role="img" aria-label="Cross-Tenant API Traffic peaking at 14.2k requests">
                   <defs>
                     <linearGradient id="trafficFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.32" />
-                      <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0" />
+                      <stop offset="0%" stopColor="var(--tenant-primary)" stopOpacity="0.32" />
+                      <stop offset="100%" stopColor="var(--tenant-primary)" stopOpacity="0" />
                     </linearGradient>
                     <linearGradient id="hoverBarGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#A78BFA" stopOpacity="0.38" />
-                      <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.06" />
+                      <stop offset="0%" stopColor="var(--tenant-primary-soft)" stopOpacity="0.38" />
+                      <stop offset="100%" stopColor="var(--tenant-primary)" stopOpacity="0.06" />
                     </linearGradient>
                   </defs>
                   <g stroke="#27272A" strokeWidth="1" strokeDasharray="2 3">
@@ -182,11 +184,11 @@ export default function Dashboard({ onInviteClick }) {
                   <path
                     d="M 48 148 C 72 118, 92 106, 114 108 C 136 110, 152 142, 174 138 C 194 134, 202 72, 218 68 C 236 64, 248 102, 272 94 C 296 86, 318 46, 348 44 C 378 42, 396 84, 424 92 C 450 99, 466 130, 488 122 C 504 116, 516 96, 526 86"
                     fill="none"
-                    stroke="#C4B5FD"
+                    stroke="var(--tenant-primary-pale)"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                   />
-                  <circle cx="218" cy="68" r="5" fill="#FFFFFF" stroke="#8B5CF6" strokeWidth="2.5" />
+                  <circle cx="218" cy="68" r="5" fill="#FFFFFF" stroke="var(--tenant-primary)" strokeWidth="2.5" />
                   <g transform="translate(174, 24)">
                     <rect x="0" y="0" width="88" height="26" rx="13" fill="#FFFFFF" />
                     <text x="44" y="17" fill="#09090B" fontSize="11.5" fontWeight="600" textAnchor="middle">
@@ -251,11 +253,11 @@ export default function Dashboard({ onInviteClick }) {
                   <span>&lt;100</span>
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded border border-[#6D28D9] bg-[#2E1065]" />
+                  <span className="h-2.5 w-2.5 rounded border border-brand-deep bg-brand-ink" />
                   <span>&gt;500</span>
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded bg-[#8B5CF6]" />
+                  <span className="h-2.5 w-2.5 rounded bg-brand" />
                   <span>&gt;1k reqs</span>
                 </span>
               </div>
@@ -277,7 +279,7 @@ export default function Dashboard({ onInviteClick }) {
 
             <div className="flex flex-col gap-2">
               <div className="flex h-1.5 w-full gap-1 overflow-hidden rounded-full">
-                <span className="w-[28%] rounded-full bg-[#8B5CF6]" />
+                <span className="w-[28%] rounded-full bg-brand" />
                 <span className="w-[60%] rounded-full bg-[#84CC16]" />
                 <span className="w-[12%] rounded-full bg-[#27272A]" />
               </div>
@@ -298,7 +300,7 @@ export default function Dashboard({ onInviteClick }) {
             </div>
 
             <footer className="flex items-start gap-2 rounded-xl border border-[#1F1F23] bg-[#18181B] p-3 text-xs text-[#A1A1AA]">
-              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#A78BFA]" />
+              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-soft" />
               <span>Peak tenant API concurrency occurs 12pm–4pm UTC across Member service tokens.</span>
             </footer>
           </article>
@@ -306,19 +308,19 @@ export default function Dashboard({ onInviteClick }) {
       </section>
 
       <section aria-label="White-labeling, role distribution, and isolation score" className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-3">
-        <article className="relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9] p-5 text-white shadow-[0_0_36px_rgba(139,92,246,0.3)]">
+        <article className="relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-br from-brand to-brand-deep p-5 text-on-brand shadow-[0_0_36px_var(--tenant-primary-glow)]">
           <header className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#2E1065] px-3 py-1 text-xs text-[#E9DDFF]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-brand-ink px-3 py-1 text-xs text-brand-pale">
               <Palette className="h-3.5 w-3.5" />
               <span>White-Label</span>
             </span>
           </header>
           <p className="text-xl font-semibold leading-snug">
-            Dynamic Theme Active — CSS variables synced across abc.tenantos.io
+            Dynamic Theme Active — CSS variables synced across {slug}.tenantos.io
           </p>
           <footer className="flex items-center gap-1 pt-1">
             {Array.from({ length: 10 }).map((_, i) => (
-              <span key={i} className={`h-3 flex-1 rounded ${i < 6 ? 'bg-white' : 'bg-white/30'}`} />
+              <span key={i} className={`h-3 flex-1 rounded ${i < 6 ? 'bg-on-brand' : 'bg-on-brand/30'}`} />
             ))}
           </footer>
         </article>
@@ -334,10 +336,10 @@ export default function Dashboard({ onInviteClick }) {
             <div className="relative h-32 w-32 shrink-0">
               <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
                 <circle cx="60" cy="60" r="46" fill="none" stroke="#27272A" strokeWidth="14" />
-                <circle cx="60" cy="60" r="46" fill="none" stroke="#8B5CF6" strokeWidth="14" strokeDasharray="134 289" />
-                <circle cx="60" cy="60" r="46" fill="none" stroke="#6D28D9" strokeWidth="14" strokeDasharray="65 289" strokeDashoffset="-139" />
+                <circle cx="60" cy="60" r="46" fill="none" stroke="var(--tenant-primary)" strokeWidth="14" strokeDasharray="134 289" />
+                <circle cx="60" cy="60" r="46" fill="none" stroke="var(--tenant-primary-deep)" strokeWidth="14" strokeDasharray="65 289" strokeDashoffset="-139" />
                 <circle cx="60" cy="60" r="46" fill="none" stroke="#3F3F46" strokeWidth="14" strokeDasharray="43 289" strokeDashoffset="-209" />
-                <circle cx="60" cy="60" r="46" fill="none" stroke="#C4B5FD" strokeWidth="14" strokeDasharray="31 289" strokeDashoffset="-257" />
+                <circle cx="60" cy="60" r="46" fill="none" stroke="var(--tenant-primary-pale)" strokeWidth="14" strokeDasharray="31 289" strokeDashoffset="-257" />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span className="text-xl font-semibold text-white tabular-nums">1,248</span>

@@ -27,14 +27,14 @@ export function ThemeToggle({ className = '' }) {
     >
       <span
         className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
-          isLight ? 'bg-[#8B5CF6] text-white' : 'text-[#A1A1AA]'
+          isLight ? 'bg-brand text-on-brand' : 'text-[#A1A1AA]'
         }`}
       >
         <Sun className="h-3.5 w-3.5" />
       </span>
       <span
         className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
-          !isLight ? 'bg-[#8B5CF6] text-[#09090B]' : 'text-[#A1A1AA]'
+          !isLight ? 'bg-brand text-on-brand' : 'text-[#A1A1AA]'
         }`}
       >
         <Moon className="h-3.5 w-3.5" />

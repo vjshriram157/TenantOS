@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Shield, Sparkles, SlidersHorizontal, User } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
-import { getTenantSubdomain } from '../utils/api';
+import { useTenant } from '../context/TenantContext';
+import api from '../utils/api';
 
 const SWATCHES = [
   { name: 'Violet', hex: '#8B5CF6' },
@@ -21,18 +22,18 @@ function getPasswordStrength(password) {
 
   if (score <= 1) return { score: 1, label: 'Weak', color: '#EA580C' };
   if (score === 2) return { score: 2, label: 'Fair', color: '#F59E0B' };
-  if (score === 3) return { score: 3, label: 'Good', color: '#8B5CF6' };
+  if (score === 3) return { score: 3, label: 'Good', color: 'var(--tenant-primary)' };
   return { score: 4, label: 'Strong', color: '#84CC16' };
 }
 
 export default function Register() {
   const navigate = useNavigate();
   const { registerTenant, loading, error } = useAuth();
-  const initialSubdomain = getTenantSubdomain() || 'abc';
+  const { slug, setTenant } = useTenant();
 
   const [form, setForm] = useState({
-    companyName: 'ABC Corp',
-    subdomain: initialSubdomain,
+    companyName: '',
+    subdomain: '',
     fullName: '',
     email: '',
     password: '',
@@ -43,22 +44,23 @@ export default function Register() {
 
   const update = (e) => setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
-  function selectSwatch(item) {
-    setSwatch(item);
-    document.documentElement.style.setProperty('--preview-primary', item.hex);
-  }
-
   async function handleSubmit(e) {
     e.preventDefault();
     setLocalError('');
     try {
+      const subdomain = form.subdomain.trim().toLowerCase();
       const res = await registerTenant({
         companyName: form.companyName.trim(),
-        subdomain: form.subdomain.trim().toLowerCase(),
+        subdomain,
         fullName: form.fullName.trim(),
         email: form.email.trim(),
         password: form.password,
       });
+      // The workspace exists by now, so a failed colour save must not block signup.
+      await api
+        .patch('/tenants/me', { branding: { primaryColor: swatch.hex } }, { tenantId: subdomain })
+        .then((saved) => subdomain === slug && setTenant(saved.tenant))
+        .catch(() => {});
       navigate(res?.token || res?.accessToken ? '/dashboard' : '/login');
     } catch (err) {
       setLocalError(err.message || 'Workspace registration failed.');
@@ -66,8 +68,8 @@ export default function Register() {
   }
 
   const displayError = localError || error;
-  const cleanSlug = (form.subdomain || 'abc').toLowerCase().replace(/[^a-z0-9-]/g, '') || 'abc';
-  const shortOrg = (form.companyName || 'ABC Corp').replace(' Corporation', ' Corp');
+  const cleanSlug = form.subdomain.toLowerCase().replace(/[^a-z0-9-]/g, '') || 'your-company';
+  const shortOrg = (form.companyName || 'Your Company').replace(' Corporation', ' Corp');
   const strength = getPasswordStrength(form.password);
 
   return (
@@ -78,8 +80,8 @@ export default function Register() {
         <section aria-label="Create tenant workspace form" className="flex flex-col justify-between gap-5 rounded-2xl border border-[#27272A] bg-[#111114] p-6 lg:col-span-6">
           <header className="flex items-center justify-between gap-2">
             <a href="#register" className="flex items-center gap-2 text-white">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9]">
-                <Shield className="h-4 w-4 text-white" />
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-brand to-brand-deep text-on-brand">
+                <Shield className="h-4 w-4" />
               </span>
               <span className="text-base font-semibold tracking-tight">TenantOS</span>
             </a>
@@ -100,10 +102,11 @@ export default function Register() {
                 <input
                   type="text"
                   name="companyName"
+                  placeholder="Your Company"
                   value={form.companyName}
                   onChange={update}
                   required
-                  className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-4 py-2 text-[13px] text-white focus:border-[#8B5CF6] focus:outline-none"
+                  className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-4 py-2 text-[13px] text-white focus:border-brand focus:outline-none"
                 />
               </label>
 
@@ -116,11 +119,12 @@ export default function Register() {
                     ✓ Available
                   </span>
                 </div>
-                <div className="flex items-center overflow-hidden rounded-lg border border-[#27272A] bg-[#09090B] focus-within:border-[#8B5CF6]">
+                <div className="flex items-center overflow-hidden rounded-lg border border-[#27272A] bg-[#09090B] focus-within:border-brand">
                   <input
                     id="subdomain-slug"
                     type="text"
                     name="subdomain"
+                    placeholder="your-company"
                     value={form.subdomain}
                     onChange={update}
                     required
@@ -142,7 +146,7 @@ export default function Register() {
                     value={form.fullName}
                     onChange={update}
                     required
-                    className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-4 py-2 text-[13px] text-white focus:border-[#8B5CF6] focus:outline-none"
+                    className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-4 py-2 text-[13px] text-white focus:border-brand focus:outline-none"
                   />
                 </label>
 
@@ -151,11 +155,11 @@ export default function Register() {
                   <input
                     type="email"
                     name="email"
-                    placeholder="alex@abc.io"
+                    placeholder="you@company.com"
                     value={form.email}
                     onChange={update}
                     required
-                    className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-4 py-2 text-[13px] text-white focus:border-[#8B5CF6] focus:outline-none"
+                    className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-4 py-2 text-[13px] text-white focus:border-brand focus:outline-none"
                   />
                 </label>
               </div>
@@ -179,7 +183,7 @@ export default function Register() {
                     onChange={update}
                     required
                     minLength={8}
-                    className="w-full rounded-lg border border-[#27272A] bg-[#09090B] py-2 pl-4 pr-10 text-[13px] text-white focus:border-[#8B5CF6] focus:outline-none"
+                    className="w-full rounded-lg border border-[#27272A] bg-[#09090B] py-2 pl-4 pr-10 text-[13px] text-white focus:border-brand focus:outline-none"
                   />
                   <button
                     type="button"
@@ -210,7 +214,7 @@ export default function Register() {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-1 inline-flex w-full items-center justify-center rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] px-5 py-2 text-[13px] font-medium text-white shadow-[0_0_24px_rgba(139,92,246,0.4)] hover:opacity-95 disabled:opacity-60"
+                className="mt-1 inline-flex w-full items-center justify-center rounded-full bg-gradient-to-r from-brand to-brand-deep px-5 py-2 text-[13px] font-medium text-on-brand shadow-[0_0_24px_var(--tenant-primary-glow)] hover:opacity-95 disabled:opacity-60"
               >
                 {loading ? 'Creating workspace...' : 'Create Workspace & Launch'}
               </button>
@@ -219,7 +223,7 @@ export default function Register() {
 
           <footer className="text-xs text-[#A1A1AA]">
             Already have a workspace?{' '}
-            <Link to="/login" className="font-medium text-[#A78BFA] hover:text-[#C4B5FD]">
+            <Link to="/login" className="font-medium text-brand-soft hover:text-brand-pale">
               Sign in
             </Link>
           </footer>
@@ -240,9 +244,9 @@ export default function Register() {
                     type="button"
                     role="radio"
                     aria-checked={active}
-                    onClick={() => selectSwatch(item)}
+                    onClick={() => setSwatch(item)}
                     className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${
-                      active ? 'border-[#8B5CF6] bg-[#18181B] text-white' : 'border-transparent text-[#A1A1AA]'
+                      active ? 'border-brand bg-[#18181B] text-white' : 'border-transparent text-[#A1A1AA]'
                     }`}
                   >
                     <span className="h-3.5 w-3.5 rounded-full" style={{ backgroundColor: item.hex }} />
@@ -307,7 +311,7 @@ export default function Register() {
 
           <footer className="flex items-center justify-between gap-2 text-xs text-[#A1A1AA]">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#27272A] bg-[#09090B] px-4 py-1">
-              <SlidersHorizontal className="h-3.5 w-3.5 text-[#A78BFA]" />
+              <SlidersHorizontal className="h-3.5 w-3.5 text-brand-soft" />
               <span>CSS variables auto-configured on signup</span>
             </span>
             <span className="font-mono">TLS 1.3 · Isolated</span>
