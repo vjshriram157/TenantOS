@@ -1,5 +1,5 @@
 ﻿import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Shield, Sparkles, SlidersHorizontal, User } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
@@ -39,7 +39,8 @@ function getSubdomainLoginUrl(subdomain) {
 }
 
 export default function Register() {
-  const { registerTenant, loading, error } = useAuth();
+  const navigate = useNavigate();
+  const { registerTenant, login, loading, error } = useAuth();
   const { slug, setTenant } = useTenant();
 
   const [form, setForm] = useState({
@@ -60,7 +61,7 @@ export default function Register() {
     setLocalError('');
     try {
       const subdomain = form.subdomain.trim().toLowerCase();
-      await registerTenant({
+      const res = await registerTenant({
         companyName: form.companyName.trim(),
         subdomain,
         fullName: form.fullName.trim(),
@@ -69,11 +70,22 @@ export default function Register() {
       });
       // The workspace exists by now, so a failed colour save must not block signup.
       await api
-        .patch('/tenants/me', { branding: { primaryColor: swatch.hex } }, { tenantId: subdomain })
+        .patch(
+          '/tenants/me',
+          { branding: { primaryColor: swatch.hex } },
+          // Signup does not store the token, so send it here.
+          { tenantId: subdomain, headers: { Authorization: `Bearer ${res.token}` } }
+        )
         .then((saved) => subdomain === slug && setTenant(saved.tenant))
         .catch(() => {});
 
-      window.location.replace(getSubdomainLoginUrl(subdomain));
+      // A session belongs to one address, so only sign in when already on the new one.
+      if (subdomain === slug) {
+        await login({ email: form.email.trim(), password: form.password });
+        navigate('/dashboard');
+      } else {
+        window.location.replace(getSubdomainLoginUrl(subdomain));
+      }
     } catch (err) {
       setLocalError(err.message || 'Workspace registration failed.');
     }

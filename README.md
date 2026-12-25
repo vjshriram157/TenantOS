@@ -4,8 +4,8 @@ TenantOS is a multi-tenant B2B SaaS platform built by Group 58. A single deploym
 business customers (tenants), keeping each tenant's data, users and settings isolated while
 sharing one codebase and one infrastructure.
 
-**Status:** the backend API and the React frontend work together. The dashboard still shows sample
-numbers, and logo upload is not available yet.
+**Status:** the backend API and the React frontend work together. Logo upload is not available
+yet.
 
 ## Features
 
