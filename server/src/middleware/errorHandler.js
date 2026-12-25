@@ -12,6 +12,10 @@ function errorHandler(err, req, res, next) {
   if (err.type === 'entity.parse.failed') {
     return sendError(res, 400, 'Request body is not valid JSON.');
   }
+  // Express: a badly encoded URL, such as /api/projects/%zz.
+  if (err instanceof URIError && err.status === 400) {
+    return sendError(res, 400, 'The URL is not valid.');
+  }
   if (err.name === 'ValidationError') return sendError(res, 400, err.message);
   // Mongoose: a value of the wrong type, such as an object for a text field.
   if (err.name === 'CastError') return sendError(res, 400, `Invalid value for "${err.path}".`);
