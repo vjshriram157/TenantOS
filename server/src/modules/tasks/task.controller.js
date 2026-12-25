@@ -74,10 +74,15 @@ exports.createTask = async (req, res) => {
   }
 };
 
-// GET ALL TASKS WITH FILTERS
+// GET ALL TASKS WITH FILTERS AND SORTING
 exports.getTasks = async (req, res) => {
-  // Supported query parameters.
-  const allowedQueryParams = ['projectId', 'status', 'priority'];
+  const allowedQueryParams = [
+    'projectId',
+    'status',
+    'priority',
+    'sort',
+  ];
+
   const queryKeys = Object.keys(req.query);
 
   const hasInvalidQuery = queryKeys.some(
@@ -88,7 +93,7 @@ exports.getTasks = async (req, res) => {
     return sendError(
       res,
       400,
-      'Invalid query parameters. Only projectId, status and priority are allowed.'
+      'Invalid query parameters. Only projectId, status, priority and sort are allowed.'
     );
   }
 
@@ -148,6 +153,21 @@ exports.getTasks = async (req, res) => {
     filter.priority = priority;
   }
 
+  // Sort tasks by creation date
+  const allowedSortOptions = ['newest', 'oldest'];
+  const sort = req.query.sort ?? 'newest';
+
+  if (
+    typeof sort !== 'string' ||
+    !allowedSortOptions.includes(sort)
+  ) {
+    return sendError(
+      res,
+      400,
+      'Invalid sort option. Allowed values: newest, oldest.'
+    );
+  }
+
   // Members can see tasks assigned to them or created by them.
   if (req.user.role === 'member') {
     filter.$or = [
@@ -156,12 +176,15 @@ exports.getTasks = async (req, res) => {
     ];
   }
 
+  const sortOrder = sort === 'oldest' ? 1 : -1;
+
   const tasks = await Task.find(filter).sort({
-    createdAt: -1,
+    createdAt: sortOrder,
   });
 
   return res.status(200).json({
     count: tasks.length,
+    sort,
     tasks,
   });
 };
