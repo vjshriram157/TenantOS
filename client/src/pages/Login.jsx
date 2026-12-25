@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, Eye, EyeOff, Palette, Shield, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, Palette } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 import { useTenant } from '../context/TenantContext';
@@ -33,11 +33,11 @@ export default function Login() {
     <div className="relative flex min-h-screen items-center justify-center bg-[#050507] p-4 text-white lg:p-6">
       <ThemeToggle className="fixed right-6 top-6 z-20" />
 
-      <main className="grid w-full max-w-[1040px] grid-cols-1 overflow-hidden rounded-3xl border border-[#27272A] bg-[#09090B] shadow-[0_32px_96px_rgba(0,0,0,0.85)] lg:grid-cols-12">
+      <main className="grid w-full max-w-[960px] grid-cols-1 overflow-hidden rounded-3xl border border-[#27272A] bg-[#09090B] lg:grid-cols-12">
         <section aria-label="Tenant sign in form" className="flex flex-col justify-between gap-6 p-6 lg:col-span-6 lg:p-8">
           <header className="flex flex-wrap items-center justify-between gap-2">
             <a href="#login" className="flex items-center gap-2 text-white">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-brand to-brand-deep text-on-brand">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand text-on-brand">
                 <span className="text-sm font-semibold uppercase">{companyName.charAt(0)}</span>
               </span>
               <span className="text-base font-semibold tracking-tight">{companyName}</span>
@@ -52,7 +52,7 @@ export default function Login() {
           <div className="flex flex-col gap-5">
             <div>
               <h1 className="text-2xl font-semibold tracking-tight text-white">Sign in to {companyName}</h1>
-              <p className="text-[13px] text-[#A1A1AA]">Isolated multi-tenant workspace</p>
+              <p className="text-[13px] text-[#A1A1AA]">Access your workspace projects and tasks</p>
             </div>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -71,12 +71,7 @@ export default function Login() {
               </label>
 
               <label className="flex flex-col gap-1 text-xs font-medium text-white">
-                <span className="flex items-center justify-between">
-                  <span>Password</span>
-                  <a href="#reset" className="text-brand-soft hover:text-brand-pale">
-                    Forgot password?
-                  </a>
-                </span>
+                <span>Password</span>
                 <div className="relative flex items-center">
                   <input
                     type={showPassword ? 'text' : 'password'}
@@ -108,25 +103,11 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-1 inline-flex w-full items-center justify-center rounded-full bg-gradient-to-r from-brand to-brand-deep px-5 py-2 text-[13px] font-medium text-on-brand shadow-[0_0_24px_var(--tenant-primary-glow)] hover:opacity-95 disabled:opacity-60"
+                className="mt-1 inline-flex w-full items-center justify-center rounded-full bg-brand px-5 py-2 text-[13px] font-medium text-on-brand hover:opacity-95 disabled:opacity-60"
               >
                 {loading ? 'Signing in...' : 'Sign In'}
               </button>
             </form>
-
-            <div className="flex items-center gap-4">
-              <span className="h-px flex-1 bg-[#27272A]" />
-              <span className="text-xs text-[#A1A1AA]">or</span>
-              <span className="h-px flex-1 bg-[#27272A]" />
-            </div>
-
-            <button
-              type="button"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#27272A] bg-[#111114] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#18181B]"
-            >
-              <ShieldCheck className="h-4 w-4 text-[#A1A1AA]" />
-              <span>Continue with SSO / SAML</span>
-            </button>
           </div>
 
           <footer className="text-xs text-[#A1A1AA]">
@@ -138,67 +119,25 @@ export default function Login() {
         </section>
 
         <aside className="flex flex-col justify-between gap-4 border-t border-[#27272A] bg-[#111114] p-6 lg:col-span-6 lg:border-l lg:border-t-0 lg:p-8">
-          <article className="relative flex min-h-[240px] flex-1 flex-col justify-between gap-5 overflow-hidden rounded-2xl bg-gradient-to-br from-brand to-brand-deep p-6 text-on-brand shadow-[0_0_36px_var(--tenant-primary-glow)]">
+          <article className="flex flex-1 flex-col justify-between gap-5 rounded-2xl bg-brand p-6 text-on-brand">
             <header className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-brand-ink px-4 py-1 text-xs text-brand-pale">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/15 px-3.5 py-1 text-xs font-medium">
                 <Palette className="h-3.5 w-3.5" />
-                <span>Dynamic Theme</span>
-              </span>
-              <span className="rounded-full bg-brand-ink/90 px-2.5 py-1 font-mono text-xs text-brand-pale">
-                --tenant-primary
+                <span>{companyName}</span>
               </span>
             </header>
 
             <div className="flex flex-col gap-2">
-              <h2 className="text-2xl font-semibold">{companyName} · White-Label Theme Active</h2>
+              <h2 className="text-2xl font-semibold">Manage projects and tasks in one place</h2>
               <p className="text-[13px] opacity-90">
-                Scoped CSS variables, custom domain routing, and tenant-level SAML enforcement are synced for this workspace.
+                Sign in to view your team&apos;s projects, track task progress, and customize your workspace theme.
               </p>
             </div>
 
-            <footer className="flex items-center gap-1 pt-1">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <span key={i} className={`h-2.5 flex-1 rounded ${i < 6 ? 'bg-on-brand' : 'bg-on-brand/30'}`} />
-              ))}
+            <footer className="font-mono text-xs opacity-80">
+              {slug}.tenantos.io
             </footer>
           </article>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="flex items-center gap-2 rounded-2xl border border-[#27272A] bg-[#09090B] p-4">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#84CC16] text-[#09090B]">
-                <Check className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="text-xs font-medium text-white">Isolated DB Node</p>
-                <p className="font-mono text-xs text-[#A1A1AA]">us-east-1a · mongo</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 rounded-2xl border border-[#27272A] bg-[#09090B] p-4">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#84CC16] text-[#09090B]">
-                <Check className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="text-xs font-medium text-white">RBAC Enforced</p>
-                <p className="font-mono text-xs text-[#A1A1AA]">88 active policies</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#27272A] bg-[#09090B] p-4">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-brand/40 bg-brand-ink text-brand-pale">
-                <Shield className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="text-sm font-medium text-white">98% Isolation Score</p>
-                <p className="text-xs text-[#A1A1AA]">Zero cross-tenant leakage detected</p>
-              </div>
-            </div>
-            <span className="rounded-full bg-[#84CC16] px-4 py-1 text-xs font-medium text-[#09090B] tabular-nums">
-              Verified
-            </span>
-          </div>
         </aside>
       </main>
     </div>
