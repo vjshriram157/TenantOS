@@ -3,13 +3,13 @@ import { CheckSquare, Plus, Trash2, Clock, RefreshCw } from 'lucide-react';
 import api from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 
-const STATUS_OPTIONS = ['todo', 'in-progress', 'done'];
+const STATUS_OPTIONS = ['todo', 'in-progress', 'completed'];
 const PRIORITY_OPTIONS = ['low', 'medium', 'high'];
 
 const STATUS_BADGES = {
   todo: 'bg-[#27272A] text-[#E4E4E7]',
   'in-progress': 'bg-brand text-on-brand',
-  done: 'bg-[#84CC16] text-[#09090B]',
+  completed: 'bg-[#84CC16] text-[#09090B]',
 };
 
 const PRIORITY_BADGES = {
@@ -20,7 +20,8 @@ const PRIORITY_BADGES = {
 
 export default function Tasks() {
   const { user, tenantId } = useAuth();
-  const isAdminOrOwner = user?.role === 'owner' || user?.role === 'admin';
+  const role = (user?.role || '').toLowerCase();
+  const isAdminOrOwner = role === 'owner' || role === 'admin';
 
   const [projects, setProjects] = useState([]);
   const [tasks, setTasks] = useState([]);
@@ -311,9 +312,7 @@ export default function Tasks() {
                 const projectLabel =
                   (typeof task.projectId === 'object' ? task.projectId?.name : projectNameById[task.projectId]) ||
                   'Workspace';
-                const canDelete =
-                  isAdminOrOwner ||
-                  (task.createdBy && (task.createdBy === user?._id || task.createdBy === user?.id));
+                const canDelete = isAdminOrOwner;
 
                 return (
                   <div

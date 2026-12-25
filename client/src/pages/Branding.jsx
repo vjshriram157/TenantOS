@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'react';
-import { Palette, Upload, Code, ShieldCheck } from 'lucide-react';
+import { Palette, Upload, CheckCircle2 } from 'lucide-react';
 import api from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { useTenant } from '../context/TenantContext';
@@ -64,14 +64,14 @@ export default function Branding() {
     <main className="mx-auto flex max-w-[1360px] flex-col gap-4 px-6 py-5">
       <div className="flex flex-wrap items-center justify-between gap-4 pb-1">
         <h1 className="text-2xl font-semibold tracking-tight text-white">
-          Tenant Branding &amp; Settings
+          Tenant Branding
         </h1>
 
         <button
           type="button"
           onClick={handleSave}
           disabled={saving || !canEdit}
-          className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-brand to-brand-deep px-5 py-2 text-xs font-medium text-on-brand shadow-[0_0_24px_var(--tenant-primary-glow)] hover:opacity-95 disabled:opacity-50"
+          className="inline-flex items-center justify-center rounded-full bg-brand px-5 py-2 text-xs font-medium text-on-brand hover:opacity-95 disabled:opacity-50"
         >
           {saving ? 'Saving...' : 'Save Theme'}
         </button>
@@ -87,8 +87,8 @@ export default function Branding() {
         <article className="flex flex-col justify-between gap-5 rounded-2xl border border-[#27272A] bg-[#111114] p-5 lg:col-span-5">
           <div className="flex items-center justify-between gap-2 border-b border-[#1F1F23] pb-4">
             <div>
-              <p className="text-xs font-medium text-white">Tenant Namespace</p>
-              <p className="text-xs text-[#A1A1AA]">Active white-label domain</p>
+              <p className="text-xs font-medium text-white">{companyName}</p>
+              <p className="text-xs text-[#A1A1AA]">Workspace domain</p>
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#27272A] bg-[#09090B] px-3 py-1 font-mono text-xs text-white">
               <span className="h-2 w-2 rounded-full bg-[#84CC16]" />
@@ -102,16 +102,13 @@ export default function Branding() {
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#27272A] bg-[#111114] text-brand-soft">
                 <Upload className="h-4 w-4" />
               </span>
-              <p className="text-xs font-medium text-white">Drop SVG or PNG logo here</p>
-              <p className="text-xs text-[#A1A1AA]">Recommended 256×256px · Max 2MB</p>
+              <p className="text-xs font-medium text-white">Logo upload coming soon</p>
+              <p className="text-xs text-[#A1A1AA]">Workspace initial is shown in the header</p>
             </div>
           </div>
 
           <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-white">Primary Accent Color</span>
-              <span className="font-mono text-xs text-[#A1A1AA]">--tenant-primary</span>
-            </div>
+            <span className="text-xs font-medium text-white">Primary Accent Color</span>
             <div className="flex flex-wrap gap-2">
               {ACCENTS.map((item) => {
                 const active = item.hex.toLowerCase() === primaryColor.toLowerCase();
@@ -167,8 +164,8 @@ export default function Branding() {
         <aside className="flex flex-col justify-between gap-4 rounded-2xl border border-[#27272A] bg-[#111114] p-5 lg:col-span-7">
           <header className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-medium text-white">Live White-Label Preview</h2>
-              <p className="text-xs text-[#A1A1AA]">Real-time reflection of {slug}.tenantos.io theme tokens</p>
+              <h2 className="text-base font-medium text-white">Live Preview</h2>
+              <p className="text-xs text-[#A1A1AA]">{slug}.tenantos.io</p>
             </div>
             <span className="rounded-full bg-[#84CC16] px-2.5 py-0.5 text-xs font-medium text-[#09090B]">
               {canEdit ? 'Editable' : 'Read-only'}
@@ -187,43 +184,24 @@ export default function Branding() {
               <div className="flex items-center gap-1 text-xs">
                 <span className="rounded-full bg-white px-3 py-1 text-[#09090B]">Overview</span>
                 <span className="px-3 py-1 text-[#A1A1AA]">Projects</span>
-                <span className="px-3 py-1 text-[#A1A1AA]">RBAC</span>
+                <span className="px-3 py-1 text-[#A1A1AA]">Tasks</span>
               </div>
             </div>
 
             <div className="flex flex-1 flex-col justify-between gap-4 p-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-lg font-semibold text-white">{companyName} Workspace Overview</span>
+                <span className="text-lg font-semibold text-white">{companyName}</span>
                 <span className="rounded-full px-4 py-1.5 text-xs font-medium text-[#09090B]" style={{ backgroundColor: primaryColor }}>
-                  + Invite User
+                  New Project
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="border border-[#27272A] bg-[#111114] p-4" style={{ borderRadius: cardRadius }}>
-                  <span className="text-xs text-[#A1A1AA]">Active Tenant Users</span>
-                  <div className="mt-2 flex items-center gap-2">
-                    <span className="text-2xl font-semibold text-white tabular-nums">1,248</span>
-                    <span className="rounded-full bg-[#84CC16] px-2 py-0.5 text-xs font-medium text-[#09090B]">▲ +12%</span>
-                  </div>
+              <div className="flex items-center justify-between border border-[#27272A] bg-[#111114] p-4" style={{ borderRadius: cardRadius }}>
+                <div className="flex items-center gap-2.5">
+                  <CheckCircle2 className="h-4 w-4" style={{ color: primaryColor }} />
+                  <span className="text-xs text-[#A1A1AA]">Active colour: {primaryColor}</span>
                 </div>
-                <div className="border border-[#27272A] bg-[#111114] p-4" style={{ borderRadius: cardRadius }}>
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-[#A1A1AA]">System Isolation</span>
-                    <ShieldCheck className="h-4 w-4" style={{ color: primaryColor }} />
-                  </div>
-                  <div className="mt-2 flex items-center gap-2">
-                    <span className="text-2xl font-semibold text-white tabular-nums">98%</span>
-                    <span className="text-xs text-[#A1A1AA]">Isolated</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between border border-[#27272A] bg-[#111114] p-3" style={{ borderRadius: cardRadius }}>
-                <span className="font-mono text-xs text-[#A1A1AA]">
-                  :root {'{'} --tenant-primary: {primaryColor}; --card-radius: {cardRadius}; {'}'}
-                </span>
-                <Code className="h-4 w-4 text-brand-soft" />
+                <span className="font-mono text-xs text-white">Radius {cardRadius}</span>
               </div>
             </div>
           </div>

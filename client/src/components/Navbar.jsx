@@ -1,11 +1,9 @@
 import {
-  Bell,
   CheckSquare,
   ChevronsUpDown,
   LayoutGrid,
   LogOut,
-  Search,
-  Shield,
+  Palette,
   User,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -16,7 +14,7 @@ const TABS = [
   { id: 'Overview', label: 'Overview', icon: LayoutGrid },
   { id: 'Projects', label: 'Projects', icon: CheckSquare },
   { id: 'Tasks', label: 'Tasks', icon: CheckSquare },
-  { id: 'RBAC & Team', label: 'RBAC & Team', icon: Shield },
+  { id: 'Branding', label: 'Branding', icon: Palette },
 ];
 
 export default function Navbar({ activeTab = 'Overview', onTabChange, onLogout }) {
@@ -27,7 +25,7 @@ export default function Navbar({ activeTab = 'Overview', onTabChange, onLogout }
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1F1F23] px-6 py-4">
       <div className="flex items-center gap-4">
         <a href="#overview" className="flex items-center gap-2 text-white">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-brand to-brand-deep text-on-brand shadow-[0_0_16px_var(--tenant-primary-glow)]">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand text-on-brand">
             <span className="text-sm font-semibold uppercase">{companyName.charAt(0)}</span>
           </span>
           <span className="text-base font-semibold tracking-tight">{companyName}</span>
@@ -72,29 +70,12 @@ export default function Navbar({ activeTab = 'Overview', onTabChange, onLogout }
       </nav>
 
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          aria-label="Search workspace"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#27272A] bg-[#111114] text-[#A1A1AA] hover:text-white"
-        >
-          <Search className="h-4 w-4" />
-        </button>
-
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#27272A] bg-[#111114] text-[#A1A1AA] hover:text-white"
-        >
-          <Bell className="h-4 w-4" />
-          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-brand" />
-        </button>
-
         <ThemeToggle />
 
         <button
           type="button"
           aria-label="Account profile"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-deep text-on-brand ring-2 ring-brand shadow-[0_0_20px_var(--tenant-primary-glow)]"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand text-on-brand ring-2 ring-brand"
         >
           <User className="h-4 w-4" />
         </button>
