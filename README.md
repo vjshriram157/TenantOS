@@ -4,8 +4,8 @@ TenantOS is a multi-tenant B2B SaaS platform built by Group 58. A single deploym
 business customers (tenants), keeping each tenant's data, users and settings isolated while
 sharing one codebase and one infrastructure.
 
-**Status:** the backend API is working. The React frontend is in progress on `intern-kathir` and is
-not merged yet.
+**Status:** the backend API and the React frontend work together. The dashboard still shows sample
+numbers, and logo upload is not available yet.
 
 ## Features
 
@@ -13,7 +13,7 @@ not merged yet.
 - **Tenant isolation:** every request is tied to one tenant, and a login for one tenant is rejected by another.
 - **Authentication:** email and password login, with hashed passwords and JWT tokens that last one day.
 - **Roles and invites:** Owner, Admin and Member roles, with one-time invites that expire after 7 days.
-- **Branding:** each tenant can set its company name and primary colour.
+- **Branding:** each tenant has its own company name and primary colour, shown on its login page and across the app.
 - **Projects and tasks:** full create, read, update and delete, with role checks and input validation.
 
 ## Tech Stack
@@ -23,7 +23,7 @@ not merged yet.
 | Backend  | Node.js, Express 5                                     |
 | Database | MongoDB with Mongoose                                  |
 | Auth     | JSON Web Tokens (`jsonwebtoken`), `bcryptjs`           |
-| Frontend | React, Vite, Tailwind CSS (in progress)                |
+| Frontend | React, Vite, Tailwind CSS                              |
 
 ## Group 58 - Member Roles
 
@@ -58,8 +58,23 @@ Before the last command, open `.env` and set:
 
 Then open <http://localhost:5000/api/health>. It should show `{"status":"ok","service":"TenantOS API"}`.
 
-The server adds two demo tenants, `abc` and `acme`. They have no password, so create your own tenant
-with `POST /api/auth/register` to log in.
+Then start the frontend in a second terminal:
+
+```
+cd client
+npm install
+npm run dev
+```
+
+The address decides the tenant. To create a company called `mycompany`, open
+<http://mycompany.localhost:5173/register> and use `mycompany` as the subdomain. It then signs in at
+<http://mycompany.localhost:5173/login>.
+
+If the API is not on port 5000, set `VITE_API_URL` in `client/.env`, for example
+`VITE_API_URL=http://localhost:5050/api`.
+
+The server also adds two demo tenants, `abc` and `acme`. They have no password, so nobody can log in
+to them.
 
 Run the automated tests with `npm test` in `server/`. They do not need a database.
 
@@ -97,7 +112,14 @@ Errors are returned as JSON with the reason in both `error` and `message`.
 
 ```
 TenantOS/
-├── client/                  # React frontend (on intern-kathir until merged)
+├── client/
+│   └── src/
+│       ├── main.jsx         # App startup and page routes
+│       ├── components/      # Navigation bar and light/dark switch
+│       ├── context/         # Signed-in user, and tenant name and colour
+│       ├── lib/             # Brand colour helpers
+│       ├── pages/           # Login, Register, Dashboard, Projects, Tasks, Branding
+│       └── utils/           # API client
 ├── server/
 │   ├── .env.example         # Settings to copy into .env
 │   └── src/
