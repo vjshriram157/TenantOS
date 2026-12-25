@@ -61,6 +61,8 @@ Then open <http://localhost:5000/api/health>. It should show `{"status":"ok","se
 The server adds two demo tenants, `abc` and `acme`. They have no password, so create your own tenant
 with `POST /api/auth/register` to log in.
 
+Run the automated tests with `npm test` in `server/`. They do not need a database.
+
 ## API Overview
 
 Unless marked "No tenant", send the tenant in an `X-Tenant-ID` header or use its subdomain. Routes
