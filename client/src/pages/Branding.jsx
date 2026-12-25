@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Palette, Upload, Code, ShieldCheck } from 'lucide-react';
 import api from '../utils/api';
 import { useAuth } from '../context/AuthContext';
@@ -24,7 +24,8 @@ export default function Branding() {
   const [status, setStatus] = useState('');
 
   // Start from the saved colour, and drop an unsaved preview when leaving the page.
-  useEffect(() => {
+  // A layout effect, so that this clean-up runs before TenantContext applies a new colour.
+  useLayoutEffect(() => {
     setPrimaryColor(savedColor);
     return () => applyBrandColor(savedColor);
   }, [savedColor]);
