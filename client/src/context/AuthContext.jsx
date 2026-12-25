@@ -40,9 +40,23 @@ export function AuthProvider({ children }) {
     const activeTenant = getTenantSubdomain();
     setTenantId(activeTenant);
 
-    if (!localStorage.getItem(TOKEN_KEY)) {
+    const savedToken = localStorage.getItem(TOKEN_KEY);
+    if (!savedToken) {
       setLoading(false);
       return null;
+    }
+
+    // Plain localhost defaults to the unauthenticated `abc` tenant; don't wipe the session there.
+    const host = window.location.hostname;
+    const isPlainLocalhost = host === 'localhost' || host === '127.0.0.1';
+    if (isPlainLocalhost) {
+      setLoading(false);
+      try {
+        const savedUser = localStorage.getItem(USER_KEY);
+        return savedUser ? JSON.parse(savedUser) : null;
+      } catch {
+        return null;
+      }
     }
 
     setLoading(true);
@@ -50,10 +64,12 @@ export function AuthProvider({ children }) {
     try {
       const profile = await api.get('/auth/me');
       const resolvedUser = profile?.user || profile;
-      persistSession(localStorage.getItem(TOKEN_KEY), resolvedUser);
+      persistSession(savedToken, resolvedUser);
       return resolvedUser;
     } catch (err) {
-      persistSession(null, null);
+      if (err?.status === 401 || err?.status === 403) {
+        persistSession(null, null);
+      }
       setError(err.message || 'Session expired');
       return null;
     } finally {
@@ -98,11 +114,7 @@ export function AuthProvider({ children }) {
           password,
         };
         const res = await api.post('/auth/register', payload);
-        const nextToken = res?.token || res?.accessToken || '';
-        const nextUser = res?.user || { email, name: fullName };
-        if (nextToken) {
-          persistSession(nextToken, nextUser);
-        }
+        // Do not persist a token on plain localhost before redirecting to <subdomain>.localhost/login.
         return res;
       } catch (err) {
         setError(err.message || 'Workspace registration failed');
@@ -111,7 +123,7 @@ export function AuthProvider({ children }) {
         setLoading(false);
       }
     },
-    [persistSession]
+    []
   );
 
   const logout = useCallback(() => {
