@@ -3,6 +3,7 @@ const { createHash, randomBytes } = require('node:crypto');
 const Invite = require('../models/Invite');
 const User = require('../models/User');
 const { requireAuth, requireRole } = require('../middleware/auth');
+const { acceptInviteLimiter } = require('../middleware/rateLimit');
 const {
   EMAIL_PATTERN,
   sendError,
@@ -52,7 +53,7 @@ router.post('/', requireAuth, requireRole('owner', 'admin'), async (req, res) =>
 });
 
 // Accept an invite. No login yet, but X-Tenant-ID must match the invite.
-router.post('/accept', async (req, res) => {
+router.post('/accept', acceptInviteLimiter, async (req, res) => {
   const tenantId = req.tenantId?.toLowerCase();
   if (!tenantId) return sendError(res, 400, 'Tenant not specified. Send an X-Tenant-ID header.');
 

@@ -1,6 +1,7 @@
 const express = require('express');
 const { RESERVED_SUBDOMAINS } = require('../config/subdomains');
 const { listTenants, findTenantById, createTenant } = require('../data/tenantStore');
+const { signupLimiter } = require('../middleware/rateLimit');
 
 const router = express.Router();
 
@@ -13,7 +14,7 @@ function toPublicTenant({ id, companyName, subdomain, createdAt }) {
   return { id, companyName, subdomain, createdAt };
 }
 
-router.post('/register', async (req, res) => {
+router.post('/register', signupLimiter, async (req, res) => {
   const details = {};
   for (const field of REQUIRED_FIELDS) {
     const value = req.body?.[field];

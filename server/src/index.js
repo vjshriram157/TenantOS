@@ -11,6 +11,14 @@ const invitesRouter = require('./routes/invites');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Behind a proxy, req.ip is the proxy's address unless its X-Forwarded-For is
+// trusted, and the rate limits are per IP. Off by default: anyone can send it.
+const trustProxy = process.env.TRUST_PROXY?.trim();
+if (trustProxy && trustProxy !== 'false') {
+  // Express reads a number as a hop count, but the string "1" as an address.
+  app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy);
+}
+
 // CLIENT_URL may list several origins, separated by commas.
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .split(',')

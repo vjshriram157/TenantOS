@@ -4,6 +4,7 @@ const { RESERVED_SUBDOMAINS } = require('../config/subdomains');
 const { createTenant } = require('../data/tenantStore');
 const User = require('../models/User');
 const { requireAuth } = require('../middleware/auth');
+const { loginLimiter, signupLimiter } = require('../middleware/rateLimit');
 const {
   EMAIL_PATTERN,
   sendError,
@@ -25,7 +26,7 @@ const DUMMY_HASH = bcrypt.hashSync('no-such-account', 12);
 
 // Creates the tenant and its owner. The tenant comes from the body, not the
 // X-Tenant-ID header, because it does not exist yet.
-router.post('/register', async (req, res) => {
+router.post('/register', signupLimiter, async (req, res) => {
   const details = readStrings(req.body, ['companyName', 'subdomain', 'fullName', 'email']);
   details.subdomain = details.subdomain.toLowerCase();
   details.email = details.email.toLowerCase();
@@ -58,7 +59,7 @@ router.post('/register', async (req, res) => {
   return res.status(201).json({ token: signToken(user), user: toPublicUser(user), tenant });
 });
 
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
   const tenantId = req.tenantId?.toLowerCase();
   if (!tenantId) return sendError(res, 400, 'Tenant not specified. Send an X-Tenant-ID header.');
 
