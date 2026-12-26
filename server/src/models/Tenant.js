@@ -6,6 +6,9 @@ const tenantSchema = new mongoose.Schema({
   _id: { type: String, lowercase: true, trim: true, required: true },
   companyName: { type: String, trim: true, required: true },
   plan: { type: String, enum: ['free', 'pro'], default: 'free' },
+  branding: {
+    primaryColor: { type: String, default: null },
+  },
   createdAt: { type: Date, default: Date.now },
 });
 

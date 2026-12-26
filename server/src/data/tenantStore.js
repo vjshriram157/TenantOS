@@ -10,6 +10,8 @@ async function toStoreShape(tenant) {
     id: tenant._id,
     companyName: tenant.companyName,
     subdomain: tenant._id,
+    // Tenants saved before branding was added have no branding field.
+    branding: { primaryColor: tenant.branding?.primaryColor ?? null },
     owner: owner ? { fullName: owner.fullName, email: owner.email } : null,
     createdAt: tenant.createdAt.toISOString(),
   };
@@ -46,6 +48,22 @@ async function createTenant({ companyName, subdomain, fullName, email, passwordH
   return toStoreShape(tenant);
 }
 
+// Changes only the fields given. Returns null if the tenant does not exist.
+async function updateTenant(id, { companyName, branding }) {
+  const changes = {};
+  if (companyName !== undefined) changes.companyName = companyName;
+  if (branding?.primaryColor !== undefined) {
+    changes['branding.primaryColor'] = branding.primaryColor;
+  }
+
+  const tenant = await Tenant.findByIdAndUpdate(
+    String(id).toLowerCase(),
+    { $set: changes },
+    { returnDocument: 'after', runValidators: true },
+  ).lean();
+  return tenant ? toStoreShape(tenant) : null;
+}
+
 // Demo tenants for local development. Does nothing if they already exist.
 async function seedTenants() {
   await createTenant({
@@ -62,4 +80,4 @@ async function seedTenants() {
   });
 }
 
-module.exports = { listTenants, findTenantById, createTenant, seedTenants };
+module.exports = { listTenants, findTenantById, createTenant, updateTenant, seedTenants };

@@ -5,6 +5,12 @@ const { sendError, readStrings } = require('../utils/auth');
 
 const MINUTE_MS = 60 * 1000;
 
+// Unset, empty or anything but a positive whole number keeps the default.
+function readLimit(name, fallback) {
+  const value = Number(process.env[name]);
+  return Number.isInteger(value) && value > 0 ? value : fallback;
+}
+
 function createLimiter(message, options) {
   return rateLimit({
     standardHeaders: true,
@@ -18,7 +24,7 @@ function createLimiter(message, options) {
 // as in the login route, so changing case or spacing does not reset the count.
 const loginLimiter = createLimiter('Too many login attempts. Try again in 15 minutes.', {
   windowMs: 15 * MINUTE_MS,
-  limit: 5,
+  limit: readLimit('LOGIN_RATE_LIMIT', 5),
   skipSuccessfulRequests: true,
   keyGenerator: (req) => {
     const tenantId = req.tenantId?.toLowerCase() || '';
@@ -29,12 +35,12 @@ const loginLimiter = createLimiter('Too many login attempts. Try again in 15 min
 
 const signupLimiter = createLimiter('Too many signup attempts. Try again in an hour.', {
   windowMs: 60 * MINUTE_MS,
-  limit: 10,
+  limit: readLimit('SIGNUP_RATE_LIMIT', 10),
 });
 
 const acceptInviteLimiter = createLimiter(
   'Too many invite attempts. Try again in 15 minutes.',
-  { windowMs: 15 * MINUTE_MS, limit: 10 },
+  { windowMs: 15 * MINUTE_MS, limit: readLimit('INVITE_ACCEPT_RATE_LIMIT', 10) },
 );
 
 module.exports = { loginLimiter, signupLimiter, acceptInviteLimiter };
