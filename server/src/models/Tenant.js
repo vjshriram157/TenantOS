@@ -1,12 +1,13 @@
-const mongoose = require('mongoose');
+const { default: mongoose } = require("mongoose");
+const moongose =require("mongoose")
 
-// A tenant's _id is its subdomain, so the X-Tenant-ID header and the Host
-// subdomain both resolve to the same record, and MongoDB keeps it unique.
-const tenantSchema = new mongoose.Schema({
-  _id: { type: String, lowercase: true, trim: true, required: true },
-  companyName: { type: String, trim: true, required: true },
-  plan: { type: String, enum: ['free', 'pro'], default: 'free' },
-  createdAt: { type: Date, default: Date.now },
+const tenantSchema=new moongose.Schema({
+  _id:{type:String,lowercase:true,
+    Trim:true,require:true},
+  companName:{type:String,Trim:true,require:true},
+  plan:{type:String,enum:['free','pro'],default:'free'},
+createdAt:{type:Date,default:Date.now
+
+},
 });
-
-module.exports = mongoose.model('Tenant', tenantSchema);
+module.exports=mongoose.model('Tenant',tenantSchema);
