@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+/* Brand utilities (bg-brand, text-on-brand...) follow the tenant colour at runtime. */
+@theme inline {
+  --color-brand: var(--tenant-primary);
+  --color-brand-deep: var(--tenant-primary-deep);
+  --color-brand-soft: var(--tenant-primary-soft);
+  --color-brand-pale: var(--tenant-primary-pale);
+  --color-brand-ink: var(--tenant-primary-ink);
+  --color-on-brand: var(--tenant-on-primary);
+}
+
+:root {
+  --tenant-primary: #8B5CF6;
+  --tenant-on-primary: #FFFFFF;
+  --tenant-primary-deep: color-mix(in oklab, var(--tenant-primary) 75%, black);
+  --tenant-primary-soft: color-mix(in oklab, var(--tenant-primary) 75%, white);
+  --tenant-primary-pale: color-mix(in oklab, var(--tenant-primary) 40%, white);
+  --tenant-primary-ink: color-mix(in oklab, var(--tenant-primary) 35%, black);
+  --tenant-primary-glow: color-mix(in srgb, var(--tenant-primary) 38%, transparent);
+  --preview-radius: 16px;
+}
+
+body {
+  font-family: "Inter", sans-serif;
+}
+
+.font-mono {
+  font-family: "Spline Sans Mono", monospace;
+}
+
+.heatmap-hatch {
+  background-color: #18181B;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #27272A,
+    #27272A 2px,
+    #18181B 2px,
+    #18181B 5px
+  );
+}
+
+/* Semantic class overrides for light mode */
+html.light body,
+html.light .bg-obsidian-backdrop {
+  background-color: #E4E4E7;
+  color: #09090B;
+}
+html.light .bg-surface {
+  background-color: #F4F4F5;
+}
+html.light .bg-surface-card {
+  background-color: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(9, 9, 11, 0.05), 0 1px 2px rgba(9, 9, 11, 0.03);
+}
+html.light .bg-surface-elevated {
+  background-color: #FAFAFA;
+}
+html.light .bg-surface-muted {
+  background-color: #E4E4E7;
+}
+html.light .border-outline,
+html.light .border-outline-subtle {
+  border-color: #E4E4E7;
+}
+html.light .divide-outline-subtle > :not([hidden]) ~ :not([hidden]) {
+  border-color: #E4E4E7;
+}
+html.light .text-on-surface {
+  color: #09090B;
+}
+html.light .text-on-surface-variant {
+  color: #52525B;
+}
+html.light .text-soft-lavender {
+  color: #6D28D9;
+}
+html.light .bg-on-surface {
+  background-color: #09090B;
+}
+html.light .text-surface {
+  color: #FFFFFF;
+}
+html.light .bg-primary-container {
+  background-color: #EDE9FE;
+}
+html.light .text-on-primary-container {
+  color: #5B21B6;
+}
+html.light .heatmap-hatch {
+  background-color: #F4F4F5;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #E4E4E7,
+    #E4E4E7 2px,
+    #F4F4F5 2px,
+    #F4F4F5 5px
+  );
+}
+
+/* Light mode overrides for hex utility classes */
+html.light,
+html.light .bg-\[\#050507\] {
+  background-color: #E4E4E7 !important;
+  color: #09090B !important;
+}
+html.light .bg-\[\#09090B\] {
+  background-color: #F4F4F5 !important;
+}
+html.light .bg-\[\#111114\] {
+  background-color: #FFFFFF !important;
+  box-shadow: 0 1px 3px rgba(9, 9, 11, 0.05), 0 1px 2px rgba(9, 9, 11, 0.03);
+}
+html.light .bg-\[\#18181B\] {
+  background-color: #FAFAFA !important;
+}
+html.light .bg-\[\#27272A\] {
+  background-color: #E4E4E7 !important;
+}
+html.light .border-\[\#27272A\],
+html.light .border-\[\#1F1F23\] {
+  border-color: #E4E4E7 !important;
+}
+html.light .text-white {
+  color: #09090B !important;
+}
+html.light .text-\[\#A1A1AA\] {
+  color: #52525B !important;
+}
+html.light .text-brand-soft {
+  color: color-mix(in oklab, var(--tenant-primary) 60%, black);
+}
+
+/* Active tab pill flips to dark ink on light mode */
+html.light .bg-white.text-\[\#09090B\] {
+  background-color: #09090B !important;
+  color: #FFFFFF !important;
+}
+
+/* Soften lime and coral badges in light mode */
+html.light .bg-\[\#84CC16\].text-\[\#09090B\] {
+  background-color: #ECFCCB !important;
+  color: #3F6212 !important;
+  border: 1px solid #BEF264;
+}
+html.light .bg-\[\#EA580C\].text-\[\#09090B\] {
+  background-color: #FFEDD5 !important;
+  color: #9A3412 !important;
+  border: 1px solid #FDBA74;
+}
