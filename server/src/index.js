@@ -9,6 +9,7 @@ const { notFound, errorHandler } = require('./middleware/errorHandler');
 const tenantsRouter = require('./routes/tenants');
 const authRouter = require('./routes/auth');
 const invitesRouter = require('./routes/invites');
+const usersRouter = require('./routes/users');
 const projectsRouter = require('./modules/projects/project.routes');
 const tasksRouter = require('./modules/tasks/task.routes');
 
@@ -35,6 +36,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/tenants', tenantsRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/invites', invitesRouter);
+app.use('/api/users', usersRouter);
 app.use('/api/projects', projectsRouter);
 app.use('/api/tasks', tasksRouter);
 
