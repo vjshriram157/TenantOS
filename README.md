@@ -147,3 +147,20 @@ TenantOS uses a shared-application, shared-database model with tenant isolation 
 
 - `main` holds the shared, reviewed code.
 - Each member works on their own `intern-<name>` branch and merges into `main` through pull requests.
+
+## Task List Query Parameters
+The GET /api/tasks endpoint supports these optional query parameters:
+
+| Parameter | Accepted values | Purpose |
+|-----------|-----------------|---------|
+| projectId | A project ID | Filter tasks by project |
+| status | todo, in-progress, completed | Filter tasks by status |
+| priority | low, medium, high | Filter tasks by priority |
+| sort | newest, oldest | Sort by creation date (default: newest) |
+
+Example requests:
+
+    GET /api/tasks?status=in-progress&priority=high&sort=oldest
+    GET /api/tasks?projectId=PROJECT_ID&status=todo&priority=medium
+
+Invalid status, priority or sort values return HTTP 400.
