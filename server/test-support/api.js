@@ -3,6 +3,11 @@ const { randomBytes } = require('node:crypto');
 
 // Set before the app loads, so tests never use the secret in a developer's .env.
 process.env.JWT_SECRET = randomBytes(32).toString('hex');
+// The tests sign up and log in far more often than a real visitor would.
+// test/rateLimit.test.js covers the limits themselves.
+process.env.LOGIN_RATE_LIMIT = '1000';
+process.env.SIGNUP_RATE_LIMIT = '1000';
+process.env.INVITE_ACCEPT_RATE_LIMIT = '1000';
 
 const app = require('../src/index');
 const User = require('../src/models/User');

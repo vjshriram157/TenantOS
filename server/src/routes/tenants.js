@@ -8,6 +8,7 @@ const {
 } = require('../data/tenantStore');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { sendError } = require('../utils/auth');
+const { signupLimiter } = require('../middleware/rateLimit');
 
 const router = express.Router();
 
@@ -21,7 +22,7 @@ function toPublicTenant({ id, companyName, subdomain, branding, createdAt }) {
   return { id, companyName, subdomain, branding, createdAt };
 }
 
-router.post('/register', async (req, res) => {
+router.post('/register', signupLimiter, async (req, res) => {
   const details = {};
   const body = req.body ?? {};
 
