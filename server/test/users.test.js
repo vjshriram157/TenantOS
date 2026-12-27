@@ -1,8 +1,10 @@
 const { test, before, beforeEach, after } = require('node:test');
 const assert = require('node:assert/strict');
+const mongoose = require('mongoose');
 const { startApi, addUser } = require('../test-support/api');
 const Tenant = require('../src/models/Tenant');
 const User = require('../src/models/User');
+const Task = require('../src/modules/tasks/task.model');
 
 let api;
 let alpha;
@@ -126,6 +128,36 @@ test('an admin can remove a member, whose token then stops working', async () =>
   assert.equal(res.status, 200);
   assert.equal(await User.findById(alpha.member.id), null);
   assert.equal((await as(alpha, 'member', 'GET', '/users')).status, 401);
+});
+
+test("removing a member unassigns their tasks, but not another company's", async () => {
+  await Task.deleteMany({});
+  const createTask = (tenantId, assignee) =>
+    Task.create({
+      tenantId,
+      projectId: new mongoose.Types.ObjectId(),
+      title: 'A task',
+      assignedTo: assignee.id,
+      createdBy: assignee.id,
+    });
+  const assigneeOf = async (task) => String((await Task.findById(task._id)).assignedTo);
+
+  const theirs = [
+    await createTask('alpha', alpha.member),
+    await createTask('alpha', alpha.member),
+  ];
+  const colleagues = await createTask('alpha', alpha.admin);
+  const betas = await createTask('beta', beta.member);
+  // The API would never assign this, but it shows the update stays in one company.
+  const betasWithSameId = await createTask('beta', alpha.member);
+
+  const res = await as(alpha, 'admin', 'DELETE', `/users/${alpha.member.id}`);
+  assert.equal(res.status, 200);
+
+  for (const task of theirs) assert.equal(await assigneeOf(task), 'null');
+  assert.equal(await assigneeOf(colleagues), alpha.admin.id);
+  assert.equal(await assigneeOf(betas), beta.member.id);
+  assert.equal(await assigneeOf(betasWithSameId), alpha.member.id);
 });
 
 test('the owner can remove an admin', async () => {
