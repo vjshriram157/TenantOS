@@ -26,6 +26,8 @@ export default function Tasks() {
   const [projects, setProjects] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [selectedProjectId, setSelectedProjectId] = useState('');
+  const [selectedStatus, setSelectedStatus] = useState('');
+  const [selectedPriority, setSelectedPriority] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [creating, setCreating] = useState(false);
@@ -51,14 +53,29 @@ export default function Tasks() {
     }
   }
 
-  async function fetchTasks(projectIdFilter = selectedProjectId) {
+  async function fetchTasks(
+    projectIdFilter = selectedProjectId,
+    statusFilter = selectedStatus,
+    priorityFilter = selectedPriority
+  ) {
     setLoading(true);
     setError('');
     try {
-      const params = projectIdFilter ? { projectId: projectIdFilter } : {};
+      const params = {
+        ...(projectIdFilter ? { projectId: projectIdFilter } : {}),
+        ...(statusFilter ? { status: statusFilter } : {}),
+        ...(priorityFilter ? { priority: priorityFilter } : {}),
+      };
       const data = await api.get('/tasks', { params });
       const list = Array.isArray(data) ? data : data?.tasks || data?.data || [];
-      setTasks(list);
+
+      const filtered = list.filter((t) => {
+        const matchesStatus = !statusFilter || (t.status || '').toLowerCase() === statusFilter;
+        const matchesPriority = !priorityFilter || (t.priority || '').toLowerCase() === priorityFilter;
+        return matchesStatus && matchesPriority;
+      });
+
+      setTasks(filtered);
     } catch (err) {
       setError(err.message || 'Could not load tasks.');
     } finally {
@@ -68,13 +85,25 @@ export default function Tasks() {
 
   useEffect(() => {
     fetchProjects();
-    fetchTasks('');
+    fetchTasks('', '', '');
   }, [tenantId]);
 
-  function handleFilterChange(e) {
+  function handleProjectChange(e) {
     const nextProjectId = e.target.value;
     setSelectedProjectId(nextProjectId);
-    fetchTasks(nextProjectId);
+    fetchTasks(nextProjectId, selectedStatus, selectedPriority);
+  }
+
+  function handleStatusFilterChange(e) {
+    const nextStatus = e.target.value;
+    setSelectedStatus(nextStatus);
+    fetchTasks(selectedProjectId, nextStatus, selectedPriority);
+  }
+
+  function handlePriorityFilterChange(e) {
+    const nextPriority = e.target.value;
+    setSelectedPriority(nextPriority);
+    fetchTasks(selectedProjectId, selectedStatus, nextPriority);
   }
 
   async function handleCreate(e) {
@@ -93,7 +122,11 @@ export default function Tasks() {
       };
       const created = await api.post('/tasks', payload);
       const item = created?.task || created?.data || created;
-      if (!selectedProjectId || selectedProjectId === form.projectId) {
+      const matchesProject = !selectedProjectId || selectedProjectId === form.projectId;
+      const matchesStatus = !selectedStatus || (item?.status || form.status).toLowerCase() === selectedStatus;
+      const matchesPriority =
+        !selectedPriority || (item?.priority || form.priority).toLowerCase() === selectedPriority;
+      if (matchesProject && matchesStatus && matchesPriority) {
         setTasks((prev) => [item, ...prev]);
       }
       setForm((prev) => ({ ...prev, title: '', description: '' }));
@@ -109,9 +142,13 @@ export default function Tasks() {
     try {
       const updated = await api.put(`/tasks/${taskId}`, { status: nextStatus });
       const item = updated?.task || updated?.data || updated;
-      setTasks((prev) =>
-        prev.map((t) => ((t._id || t.id) === taskId ? { ...t, ...item, status: nextStatus } : t))
-      );
+      setTasks((prev) => {
+        const mapped = prev.map((t) =>
+          (t._id || t.id) === taskId ? { ...t, ...item, status: nextStatus } : t
+        );
+        if (!selectedStatus) return mapped;
+        return mapped.filter((t) => (t.status || '').toLowerCase() === selectedStatus);
+      });
     } catch (err) {
       setError(err.message || 'Failed to update task status.');
     }
@@ -140,10 +177,10 @@ export default function Tasks() {
             Track tenant-scoped tasks for {(tenantId || 'abc').toLowerCase()}.tenantos.io
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <select
             value={selectedProjectId}
-            onChange={handleFilterChange}
+            onChange={handleProjectChange}
             aria-label="Filter tasks by project"
             className="rounded-full border border-[#27272A] bg-[#111114] px-3.5 py-2 text-xs text-white focus:border-brand focus:outline-none"
           >
@@ -157,9 +194,35 @@ export default function Tasks() {
               );
             })}
           </select>
+          <select
+            value={selectedStatus}
+            onChange={handleStatusFilterChange}
+            aria-label="Filter tasks by status"
+            className="rounded-full border border-[#27272A] bg-[#111114] px-3.5 py-2 text-xs text-white focus:border-brand focus:outline-none"
+          >
+            <option value="">All Statuses</option>
+            {STATUS_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+          <select
+            value={selectedPriority}
+            onChange={handlePriorityFilterChange}
+            aria-label="Filter tasks by priority"
+            className="rounded-full border border-[#27272A] bg-[#111114] px-3.5 py-2 text-xs text-white focus:border-brand focus:outline-none"
+          >
+            <option value="">All Priorities</option>
+            {PRIORITY_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
           <button
             type="button"
-            onClick={() => fetchTasks(selectedProjectId)}
+            onClick={() => fetchTasks(selectedProjectId, selectedStatus, selectedPriority)}
             disabled={loading}
             className="inline-flex items-center gap-2 rounded-full border border-[#27272A] bg-[#111114] px-4 py-2 text-xs font-medium text-white hover:bg-[#18181B] disabled:opacity-50"
           >
@@ -298,7 +361,7 @@ export default function Tasks() {
             <div className="rounded-xl border border-dashed border-[#27272A] bg-[#09090B] p-8 text-center">
               <p className="text-sm font-medium text-white">No tasks yet</p>
               <p className="mt-1 text-xs text-[#A1A1AA]">
-                Create your first task on the left or switch the project filter.
+                Create your first task on the left or adjust the filters.
               </p>
             </div>
           ) : (
