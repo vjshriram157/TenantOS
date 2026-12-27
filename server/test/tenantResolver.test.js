@@ -92,7 +92,6 @@ describe('Host subdomain', () => {
 describe('requests without a tenant', () => {
   const publicPaths = [
     '/api/health',
-    '/api/tenants/register',
     '/api/auth/register',
     '/api/auth/login',
     // Express treats these as the same route, so the resolver must too.
@@ -110,6 +109,7 @@ describe('requests without a tenant', () => {
   const protectedPaths = [
     '/api/tenants',
     '/api/tenants/me',
+    '/api/tenants/register',
     '/api/auth/me',
     '/api/projects',
     '/api/tasks',
