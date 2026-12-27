@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const User = require('../models/User');
+const Task = require('../modules/tasks/task.model');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { sendError, toPublicUser } = require('../utils/auth');
 
@@ -57,6 +58,8 @@ router.delete('/:id', requireRole('owner', 'admin'), async (req, res) => {
     return sendError(res, 403, 'Only the owner can remove admins.');
   }
 
+  // Unassign first: if the delete then fails, the request can simply be retried.
+  await Task.updateMany({ tenantId: req.tenantId, assignedTo: user._id }, { assignedTo: null });
   await User.deleteOne({ _id: user._id, tenantId: req.tenantId });
 
   return res.json({ message: 'User removed successfully.' });
