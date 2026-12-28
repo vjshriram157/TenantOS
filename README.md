@@ -110,6 +110,19 @@ Members only see tasks they created or are assigned to, and can only change a ta
 
 Errors are returned as JSON with the reason in both `error` and `message`.
 
+### Rate limits
+
+These routes limit repeated attempts. Over the limit, they return HTTP 429 with a message saying when
+to try again.
+
+| Route                       | Default limit                                                | Setting in `.env`          |
+|-----------------------------|--------------------------------------------------------------|----------------------------|
+| `POST /api/auth/login`      | 5 failed logins in 15 minutes per IP address, tenant and email | `LOGIN_RATE_LIMIT`         |
+| `POST /api/auth/register`   | 10 signups an hour per IP address                            | `SIGNUP_RATE_LIMIT`        |
+| `POST /api/invites/accept`  | 10 attempts in 15 minutes per IP address                     | `INVITE_ACCEPT_RATE_LIMIT` |
+
+Successful logins do not count. The counts are kept in memory, so restarting the server clears them.
+
 ## Folder Structure
 
 ```
