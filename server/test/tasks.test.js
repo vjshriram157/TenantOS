@@ -1,4 +1,3 @@
-
 const { test, describe, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const mongoose = require('mongoose');
@@ -265,6 +264,94 @@ describe('Task creation', () => {
     const response = await createApiTask({ status: 'invalid' });
 
     assert.equal(response.status, 400);
+  });
+});
+
+describe('Member task access', () => {
+  test('should allow a member to view a task assigned to them', async () => {
+    const task = await createTask(
+      'Assigned Member Task',
+      'todo',
+      'medium',
+      new Date()
+    );
+
+    await Task.findByIdAndUpdate(task._id, { assignedTo: member.id });
+
+    const response = await api.call(
+      'GET',
+      `/tasks/${task._id}`,
+      { tenant: tenantId, token: member.token }
+    );
+
+    assert.equal(response.status, 200);
+    assert.equal(String(response.body.task._id), String(task._id));
+  });
+
+  test('should allow a member to view a task created by them', async () => {
+    const task = await Task.create({
+      tenantId,
+      projectId: project._id,
+      title: 'Created By Member Task',
+      status: 'todo',
+      priority: 'medium',
+      createdBy: member.id,
+    });
+
+    const response = await api.call(
+      'GET',
+      `/tasks/${task._id}`,
+      { tenant: tenantId, token: member.token }
+    );
+
+    assert.equal(response.status, 200);
+    assert.equal(String(response.body.task._id), String(task._id));
+  });
+
+  test('should not allow a member to view another member task', async () => {
+    const otherMember = await addUser(tenantId, 'member', 'other-member');
+
+    const task = await Task.create({
+      tenantId,
+      projectId: project._id,
+      title: 'Other Member Task',
+      status: 'todo',
+      priority: 'medium',
+      assignedTo: otherMember.id,
+      createdBy: owner.id,
+    });
+
+    const response = await api.call(
+      'GET',
+      `/tasks/${task._id}`,
+      { tenant: tenantId, token: member.token }
+    );
+
+    assert.equal(response.status, 404);
+  });
+
+  test('should allow a member to update the status of their assigned task', async () => {
+    const task = await createTask(
+      'Member Status Update Task',
+      'todo',
+      'medium',
+      new Date()
+    );
+
+    await Task.findByIdAndUpdate(task._id, { assignedTo: member.id });
+
+    const response = await api.call(
+      'PUT',
+      `/tasks/${task._id}`,
+      {
+        tenant: tenantId,
+        token: member.token,
+        body: { status: 'in-progress' },
+      }
+    );
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.task.status, 'in-progress');
   });
 });
 
