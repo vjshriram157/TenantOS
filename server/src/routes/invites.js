@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const { createHash, randomBytes } = require('node:crypto');
 const Invite = require('../models/Invite');
 const User = require('../models/User');
@@ -22,6 +23,9 @@ const INVITE_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 const CAN_INVITE = { owner: ['admin', 'member'], admin: ['member'] };
 
 const hashToken = (token) => createHash('sha256').update(token).digest('hex');
+
+// Pending means not yet accepted and not expired, in this tenant only.
+const pendingIn = (tenantId) => ({ tenantId, acceptedAt: null, expiresAt: { $gt: new Date() } });
 
 // Create an invite. There is no email service yet, so the token is returned to
 // the inviter to pass on. It cannot be read back later.
@@ -50,6 +54,27 @@ router.post('/', requireAuth, requireRole('owner', 'admin'), async (req, res) =>
   await Invite.create({ tenantId, email, role, token: hashToken(token), expiresAt });
 
   return res.status(201).json({ invite: { email, role, expiresAt }, token });
+});
+
+router.get('/', requireAuth, requireRole('owner', 'admin'), async (req, res) => {
+  const invites = await Invite.find(pendingIn(req.tenantId)).sort({ createdAt: 1 });
+  // Fields are picked one by one so that the token hash is never sent.
+  return res.json({
+    invites: invites.map(({ id, email, role, expiresAt }) => ({ id, email, role, expiresAt })),
+  });
+});
+
+// Cancel a pending invite, so that its token stops working.
+router.delete('/:id', requireAuth, requireRole('owner', 'admin'), async (req, res) => {
+  const { id } = req.params;
+
+  if (!mongoose.isValidObjectId(id)) return sendError(res, 400, 'Invalid invite ID.');
+
+  // One step, so an invite accepted in the meantime is not reported as cancelled.
+  const { deletedCount } = await Invite.deleteOne({ _id: id, ...pendingIn(req.tenantId) });
+  if (!deletedCount) return sendError(res, 404, 'Invite not found.');
+
+  return res.json({ message: 'Invite cancelled successfully.' });
 });
 
 // Accept an invite. No login yet, but X-Tenant-ID must match the invite.
