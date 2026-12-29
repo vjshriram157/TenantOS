@@ -1,46 +1,25 @@
 import { useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 
-const THEME_KEY = 'tenantos_theme';
+const THEME_KEY = 'tenantos_mode';
 
-export function ThemeToggle({ className = '' }) {
-  const [isLight, setIsLight] = useState(() => {
-    const saved = localStorage.getItem(THEME_KEY);
-    return saved === 'light';
-  });
+export default function ThemeToggle({ className = '' }) {
+  const [isDark, setIsDark] = useState(() => localStorage.getItem(THEME_KEY) === 'dark');
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle('light', isLight);
-    root.classList.toggle('dark', !isLight);
-    root.dataset.theme = isLight ? 'light' : 'dark';
-    localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark');
-  }, [isLight]);
+    document.documentElement.classList.toggle('dark', isDark);
+    localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+  }, [isDark]);
 
+  const Icon = isDark ? Sun : Moon;
   return (
     <button
       type="button"
-      onClick={() => setIsLight((prev) => !prev)}
-      aria-label="Toggle light and dark theme"
-      aria-pressed={isLight}
-      className={`inline-flex items-center gap-1 rounded-full border border-[#27272A] bg-[#111114] p-1 transition-colors ${className}`}
+      onClick={() => setIsDark((prev) => !prev)}
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${className}`}
     >
-      <span
-        className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
-          isLight ? 'bg-brand text-on-brand' : 'text-[#A1A1AA]'
-        }`}
-      >
-        <Sun className="h-3.5 w-3.5" />
-      </span>
-      <span
-        className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
-          !isLight ? 'bg-brand text-on-brand' : 'text-[#A1A1AA]'
-        }`}
-      >
-        <Moon className="h-3.5 w-3.5" />
-      </span>
+      <Icon className="h-5 w-5" />
     </button>
   );
 }
-
-export default ThemeToggle;

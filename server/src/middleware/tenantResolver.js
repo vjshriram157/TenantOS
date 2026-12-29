@@ -5,7 +5,6 @@ const { sendError } = require('../utils/auth');
 // Paths (relative to the /api mount point) that work without a tenant.
 const PUBLIC_PATHS = new Set([
   '/health',
-  '/tenants/register',
   '/auth/register',
   '/auth/login',
 ]);

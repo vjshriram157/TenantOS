@@ -64,8 +64,8 @@ describe('login limit', () => {
 });
 
 describe('signup limit', () => {
-  const signup = (path, subdomain) =>
-    post(path, {
+  const signup = (subdomain) =>
+    post('/api/auth/register', {
       companyName: 'Company',
       subdomain,
       fullName: 'Owner',
@@ -73,13 +73,10 @@ describe('signup limit', () => {
       password: PASSWORD,
     });
 
-  test('is shared by both register routes', async () => {
-    assert.equal((await signup('/api/auth/register', 'one')).status, 201);
-    assert.equal((await signup('/api/tenants/register', 'two')).status, 201);
-    assert.equal((await signup('/api/auth/register', 'three')).status, 201);
-
-    const message = 'Too many signup attempts. Try again in an hour.';
-    assertLimited(await signup('/api/tenants/register', 'four'), message);
-    assertLimited(await signup('/api/auth/register', 'five'), message);
+  test('the 4th signup is refused with Retry-After', async () => {
+    for (const subdomain of ['one', 'two', 'three']) {
+      assert.equal((await signup(subdomain)).status, 201);
+    }
+    assertLimited(await signup('four'), 'Too many signup attempts. Try again in an hour.');
   });
 });

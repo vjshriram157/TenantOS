@@ -167,43 +167,18 @@ describe('public company details', () => {
   });
 });
 
-describe('registering a company without a password', () => {
-  const register = (changes) =>
-    api.call('POST', '/tenants/register', {
-      body: {
-        companyName: 'Corner Shop',
-        subdomain: 'corner',
-        fullName: 'Corner Owner',
-        email: 'owner@corner.example',
-        ...changes,
-      },
-    });
-
-  test('creates the company and its owner', async () => {
-    const res = await register({ subdomain: ' Corner ' });
-    assert.equal(res.status, 201);
-    assert.equal(res.body.tenant.subdomain, 'corner');
-    assert.equal((await getTenant('corner')).body.tenant.companyName, 'Corner Shop');
-    assert.equal((await User.findOne({ tenantId: 'corner' })).role, 'owner');
-  });
-
-  test('cannot take over a company that exists', async () => {
-    const original = await getTenant('freshmart');
-    const res = await register({ subdomain: 'freshmart', companyName: 'Fake' });
-    assert.equal(res.status, 409);
-    assert.deepEqual(await getTenant('freshmart'), original);
-    assert.equal((await User.find({ tenantId: 'freshmart' })).length, 1);
-  });
-
-  const refused = {
-    'a reserved subdomain': [{ subdomain: 'api' }, 409],
-    'an invalid subdomain': [{ subdomain: '-corner' }, 400],
-    'an invalid email': [{ subdomain: 'new', email: 'owner' }, 400],
-    'a missing name': [{ subdomain: 'new', fullName: '' }, 400],
+test('a company cannot be registered without a password', async () => {
+  const body = {
+    companyName: 'Corner Shop',
+    subdomain: 'corner',
+    fullName: 'Corner Owner',
+    email: 'owner@corner.example',
   };
-  for (const [name, [changes, status]] of Object.entries(refused)) {
-    test(`refuses ${name}`, async () => {
-      assert.equal((await register(changes)).status, status);
-    });
-  }
+  assert.equal((await api.call('POST', '/tenants/register', { body })).status, 400);
+  const res = await api.call('POST', '/tenants/register', { tenant: 'corner', body });
+  assert.equal(res.status, 404);
+  assert.equal((await api.call('POST', '/auth/register', { body })).status, 400);
+
+  assert.equal(await Tenant.findById('corner'), null);
+  assert.equal(await User.findOne({ tenantId: 'corner' }), null);
 });

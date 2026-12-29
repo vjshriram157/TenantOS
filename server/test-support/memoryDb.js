@@ -106,6 +106,12 @@ function installOn(model) {
       const count = doc ? 1 : 0;
       return { acknowledged: true, matchedCount: count, modifiedCount: count };
     },
+    async updateMany(filter, update) {
+      const found = find(filter);
+      found.forEach((doc) => applyUpdate(doc, update));
+      const count = found.length;
+      return { acknowledged: true, matchedCount: count, modifiedCount: count };
+    },
     async findOneAndUpdate(filter, update, options) {
       const [doc] = find(filter);
       if (!doc) return null;

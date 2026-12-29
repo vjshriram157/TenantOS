@@ -91,7 +91,9 @@ that need a login also take an `Authorization: Bearer <token>` header.
 | `GET /api/auth/me`          | Logged in             | Current user                                       |
 | `POST /api/invites`         | Owner, Admin          | Invite a user (only the owner can invite admins)   |
 | `POST /api/invites/accept`  | Public, with token    | Accept an invite and set a password                |
-| `POST /api/tenants/register`| No tenant             | Create a tenant whose owner has no password        |
+| `GET /api/users`            | Logged in             | List the company's team                            |
+| `PATCH /api/users/:id/role` | Owner                 | Make a user an admin or a member                   |
+| `DELETE /api/users/:id`     | Owner, Admin          | Remove a user (only the owner can remove admins)   |
 | `GET /api/tenants/me`       | Public                | Current tenant's name and branding                 |
 | `PATCH /api/tenants/me`     | Owner, Admin          | Update company name or primary colour              |
 | `GET /api/tenants`          | Development only      | List all tenants                                   |
@@ -99,7 +101,7 @@ that need a login also take an `Authorization: Bearer <token>` header.
 | `POST /api/projects`        | Owner, Admin          | Create a project                                   |
 | `PUT /api/projects/:id`     | Owner, Admin          | Update a project                                   |
 | `DELETE /api/projects/:id`  | Owner, Admin          | Delete a project and its tasks                     |
-| `GET /api/tasks`, `GET /api/tasks/:id` | Logged in  | View tasks; filter the list with `?projectId=`     |
+| `GET /api/tasks`, `GET /api/tasks/:id` | Logged in  | View tasks; see [filters](#task-list-query-parameters) |
 | `POST /api/tasks`           | Logged in             | Create a task                                      |
 | `PUT /api/tasks/:id`        | Logged in             | Update a task                                      |
 | `DELETE /api/tasks/:id`     | Owner, Admin          | Delete a task                                      |
@@ -107,6 +109,19 @@ that need a login also take an `Authorization: Bearer <token>` header.
 Members only see tasks they created or are assigned to, and can only change a task's status.
 
 Errors are returned as JSON with the reason in both `error` and `message`.
+
+### Rate limits
+
+These routes limit repeated attempts. Over the limit, they return HTTP 429 with a message saying when
+to try again.
+
+| Route                       | Default limit                                                | Setting in `.env`          |
+|-----------------------------|--------------------------------------------------------------|----------------------------|
+| `POST /api/auth/login`      | 5 failed logins in 15 minutes per IP address, tenant and email | `LOGIN_RATE_LIMIT`         |
+| `POST /api/auth/register`   | 10 signups an hour per IP address                            | `SIGNUP_RATE_LIMIT`        |
+| `POST /api/invites/accept`  | 10 attempts in 15 minutes per IP address                     | `INVITE_ACCEPT_RATE_LIMIT` |
+
+Successful logins do not count. The counts are kept in memory, so restarting the server clears them.
 
 ## Folder Structure
 
@@ -129,7 +144,7 @@ TenantOS/
 │       ├── middleware/      # Tenant resolver, auth and error handling
 │       ├── models/          # Tenant, User and Invite
 │       ├── modules/         # Projects and Tasks
-│       ├── routes/          # Tenant, auth and invite routes
+│       ├── routes/          # Tenant, auth, invite and team routes
 │       └── utils/           # Shared auth helpers
 └── README.md
 ```

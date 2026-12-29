@@ -1,96 +1,73 @@
-import {
-  CheckSquare,
-  ChevronsUpDown,
-  LayoutGrid,
-  LogOut,
-  Palette,
-  User,
-} from 'lucide-react';
+import { NavLink } from 'react-router-dom';
+import { Building2, FolderKanban, ListTodo, LogOut, Palette, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTenant } from '../context/TenantContext';
+import { BuildingMark } from './Facade';
 import ThemeToggle from './ThemeToggle';
 
-const TABS = [
-  { id: 'Overview', label: 'Overview', icon: LayoutGrid },
-  { id: 'Projects', label: 'Projects', icon: CheckSquare },
-  { id: 'Tasks', label: 'Tasks', icon: CheckSquare },
-  { id: 'Branding', label: 'Branding', icon: Palette },
+const LINKS = [
+  { to: '/dashboard', label: 'Overview', icon: Building2 },
+  { to: '/projects', label: 'Projects', icon: FolderKanban },
+  { to: '/tasks', label: 'Tasks', icon: ListTodo },
+  { to: '/team', label: 'Team', icon: Users },
+  { to: '/branding', label: 'Branding', icon: Palette },
 ];
 
-export default function Navbar({ activeTab = 'Overview', onTabChange, onLogout }) {
-  const { user } = useAuth();
+export default function Navbar() {
+  const { user, logout } = useAuth();
   const { slug, companyName } = useTenant();
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1F1F23] px-4 py-3 sm:px-6 sm:py-4">
-      <div className="flex items-center gap-3">
-        <a href="#overview" className="flex items-center gap-2 text-white">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand text-on-brand">
-            <span className="text-sm font-semibold uppercase">{companyName.charAt(0)}</span>
-          </span>
-          <span className="text-base font-semibold tracking-tight">{companyName}</span>
-        </a>
-
-        <button
-          type="button"
-          aria-label="Switch tenant workspace"
-          className="hidden items-center gap-2 rounded-full border border-[#27272A] bg-[#111114] px-4 py-1 text-xs text-[#A1A1AA] transition-colors hover:text-white sm:inline-flex"
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-[#84CC16]" />
-          <span className="font-mono">{slug}.tenantos.io</span>
-          <ChevronsUpDown className="h-3.5 w-3.5" />
-        </button>
-      </div>
-
-      <nav aria-label="Workspace navigation" className="order-3 w-full max-w-full overflow-x-auto sm:order-none sm:w-auto">
-        <div
-          role="tablist"
-          aria-label="Workspace sections"
-          className="inline-flex min-w-max items-center gap-1 rounded-full border border-[#27272A] bg-[#111114] p-1"
-        >
-          {TABS.map(({ id, label, icon: Icon }) => {
-            const selected = id === activeTab;
-            return (
-              <button
-                key={id}
-                role="tab"
-                type="button"
-                aria-selected={selected}
-                onClick={() => onTabChange?.(id)}
-                className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors sm:px-4 ${
-                  selected ? 'bg-white text-[#09090B]' : 'text-[#A1A1AA] hover:text-white'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
+    <header className="flex flex-col bg-brand text-on-brand lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0">
+      <div className="flex items-center gap-4 px-5 pt-5 lg:flex-col lg:items-start lg:px-6 lg:pt-8">
+        <BuildingMark seed={slug} className="w-9 shrink-0 lg:w-14" />
+        <div className="min-w-0 flex-1">
+          <p className="sign text-xl lg:text-[1.75rem]">{companyName}</p>
+          <p className="mt-1 break-all text-sm font-medium">{slug}.tenantos.io</p>
         </div>
-      </nav>
-
-      <div className="flex items-center gap-2">
-        <ThemeToggle />
-
-        <button
-          type="button"
-          aria-label="Account profile"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand text-on-brand ring-2 ring-brand"
-        >
-          <User className="h-4 w-4" />
-        </button>
-
-        {user && (
+        <div className="flex lg:hidden">
+          <ThemeToggle />
           <button
             type="button"
-            onClick={onLogout}
+            onClick={logout}
             aria-label="Sign out"
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#27272A] bg-[#111114] px-3 text-xs text-[#A1A1AA] hover:text-white"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg"
           >
-            <LogOut className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Sign out</span>
+            <LogOut className="h-5 w-5" />
           </button>
-        )}
+        </div>
+      </div>
+
+      <nav
+        aria-label="Workspace"
+        className="mt-3 flex overflow-x-auto px-3 lg:mt-10 lg:flex-col lg:gap-1 lg:overflow-visible lg:pl-3 lg:pr-0"
+      >
+        {LINKS.map(({ to, label, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) =>
+              `flex min-h-12 shrink-0 items-center gap-3 rounded-t-xl px-3.5 text-base font-semibold lg:rounded-l-xl lg:rounded-tr-none ${
+                isActive ? 'bg-page text-ink' : 'hover:underline hover:underline-offset-4'
+              }`
+            }
+          >
+            <Icon className="hidden h-5 w-5 sm:block" />
+            {label}
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="mt-auto hidden items-end justify-between gap-2 p-6 lg:flex">
+        <div className="min-w-0">
+          <p className="truncate font-semibold">{user?.fullName || user?.email}</p>
+          <p className="text-sm font-medium capitalize">{user?.role}</p>
+          <button type="button" onClick={logout} className="mt-2 inline-flex min-h-8 items-center gap-2 font-semibold hover:underline">
+            <LogOut className="h-4 w-4" />
+            Sign out
+          </button>
+        </div>
+        <ThemeToggle className="-mb-1.5 -mr-3" />
       </div>
     </header>
   );
