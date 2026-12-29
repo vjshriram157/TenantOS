@@ -10,6 +10,7 @@ import Dashboard from './pages/Dashboard'
 import Projects from './pages/Projects'
 import Branding from './pages/Branding'
 import Tasks from './pages/Tasks'
+import Team from './pages/Team'
 import './index.css'
 
 function Workspace() {
@@ -41,6 +42,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/projects" element={<Projects />} />
               <Route path="/tasks" element={<Tasks />} />
+              <Route path="/team" element={<Team />} />
               <Route path="/branding" element={<Branding />} />
             </Route>
             <Route path="*" element={<Navigate to="/login" replace />} />

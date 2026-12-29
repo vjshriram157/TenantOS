@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Building2, FolderKanban, ListTodo, LogOut, Palette } from 'lucide-react';
+import { Building2, FolderKanban, ListTodo, LogOut, Palette, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTenant } from '../context/TenantContext';
 import { BuildingMark } from './Facade';
@@ -9,6 +9,7 @@ const LINKS = [
   { to: '/dashboard', label: 'Overview', icon: Building2 },
   { to: '/projects', label: 'Projects', icon: FolderKanban },
   { to: '/tasks', label: 'Tasks', icon: ListTodo },
+  { to: '/team', label: 'Team', icon: Users },
   { to: '/branding', label: 'Branding', icon: Palette },
 ];
 

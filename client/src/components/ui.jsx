@@ -97,8 +97,8 @@ export function Dialog({ open, title, onClose, children }) {
   );
 }
 
-// Deleting cannot be undone, so it takes a second click.
-export function DeleteButton({ name, onDelete }) {
+// This cannot be undone, so it takes a second click.
+export function DeleteButton({ name, onDelete, verb = 'Delete' }) {
   const [asking, setAsking] = useState(false);
 
   if (!asking) {
@@ -106,7 +106,7 @@ export function DeleteButton({ name, onDelete }) {
       <button
         type="button"
         onClick={() => setAsking(true)}
-        aria-label={`Delete ${name}`}
+        aria-label={`${verb} ${name}`}
         className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:text-danger"
       >
         <Trash2 className="h-[1.125rem] w-[1.125rem]" />
@@ -119,10 +119,10 @@ export function DeleteButton({ name, onDelete }) {
         type="button"
         autoFocus
         onClick={onDelete}
-        aria-label={`Confirm delete ${name}`}
+        aria-label={`Confirm ${verb.toLowerCase()} ${name}`}
         className="h-10 rounded-lg px-2 font-semibold text-danger hover:underline"
       >
-        Delete
+        {verb}
       </button>
       <button
         type="button"
