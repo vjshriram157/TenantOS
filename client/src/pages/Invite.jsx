@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import api from '../utils/api';
+import Facade from '../components/Facade';
+import ThemeToggle from '../components/ThemeToggle';
+import { ErrorNote, Field, PasswordInput } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useTenant } from '../context/TenantContext';
+import api from '../utils/api';
 
 function getHashToken() {
   const raw = window.location.hash || '';
@@ -17,34 +20,40 @@ function getHashToken() {
 
 export default function Invite() {
   const navigate = useNavigate();
-  const { refreshSession } = useAuth();
-  const { companyName, slug } = useTenant();
+  const auth = useAuth();
+  const { slug, companyName } = useTenant();
 
   const token = useMemo(() => getHashToken(), []);
-  const [fullName, setFullName] = useState('');
-  const [password, setPassword] = useState('');
+  const [form, setForm] = useState({ fullName: '', password: '' });
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
+  const [localError, setLocalError] = useState('');
+
+  const update = (e) =>
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setError('');
+    setLocalError('');
 
     if (!token) {
-      setError('Missing invite code in the link. Open the full invite URL.');
+      setLocalError('Missing invite code in the link. Open the full invite URL.');
       return;
     }
 
     setSubmitting(true);
     try {
-      const res = await api.post('/invites/accept', {
-        token,
-        fullName: fullName.trim(),
-        password,
-      });
+      const res = await api.post(
+        '/invites/accept',
+        {
+          token,
+          fullName: form.fullName.trim(),
+          password: form.password,
+        },
+        slug ? { tenantId: slug } : undefined
+      );
 
-      const nextToken = res?.token || res?.accessToken;
-      const nextUser = res?.user;
+      const nextToken = res?.token || res?.accessToken || res?.data?.token;
+      const nextUser = res?.user || res?.data?.user;
 
       if (nextToken) {
         localStorage.setItem('tenantos_token', nextToken);
@@ -53,77 +62,88 @@ export default function Invite() {
         localStorage.setItem('tenantos_user', JSON.stringify(nextUser));
       }
 
-      await refreshSession();
+      if (typeof auth?.refreshSession === 'function') {
+        await auth.refreshSession();
+      }
+
       navigate('/dashboard', { replace: true });
     } catch (err) {
-      setError(err?.response?.data?.message || err?.message || 'Could not accept invite.');
+      setLocalError(
+        err?.response?.data?.message || err?.message || 'Could not accept invite.'
+      );
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#050507] px-4 text-white">
-      <main className="w-full max-w-md rounded-2xl border border-[#27272A] bg-[#111114] p-6">
-        <p className="font-mono text-xs text-[#A1A1AA]">{slug}.tenantos.io</p>
-        <h1 className="mt-1 text-2xl font-semibold">Join Workspace</h1>
-        <p className="mt-1 text-xs text-[#A1A1AA]">
-          Enter your name and password to join {companyName}.
-        </p>
+    <div className="flex min-h-screen flex-col md:flex-row">
+      <Facade
+        name={companyName}
+        address={`${slug}.tenantos.io`}
+        seed={slug}
+        intro
+        className="h-64 md:sticky md:top-0 md:h-screen md:w-[56%]"
+      />
 
-        {!token && (
-          <p role="alert" className="mt-4 rounded-lg bg-[#EA580C]/15 px-3 py-2 text-xs text-[#FDBA74]">
-            No invite code found after # in the URL.
-          </p>
-        )}
+      <main className="relative flex flex-1 items-center px-6 py-10 sm:px-10 md:py-20 lg:px-16">
+        <ThemeToggle className="absolute right-3 top-3 text-muted hover:text-ink" />
 
-        <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4">
-          <label className="flex flex-col gap-1 text-xs font-medium">
-            <span>Full Name</span>
-            <input
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Your full name"
-              required
-              className="rounded-lg border border-[#27272A] bg-[#09090B] px-3.5 py-2 text-sm text-white focus:border-brand focus:outline-none"
-            />
-          </label>
+        <div className="w-full max-w-sm">
+          <h1 className="heading text-3xl">Join {companyName}</h1>
 
-          <label className="flex flex-col gap-1 text-xs font-medium">
-            <span>Password (at least 8 characters)</span>
-            <input
-              type="password"
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Create a password"
-              required
-              className="rounded-lg border border-[#27272A] bg-[#09090B] px-3.5 py-2 text-sm text-white focus:border-brand focus:outline-none"
-            />
-          </label>
-
-          {error && (
-            <p role="alert" className="rounded-lg bg-[#EA580C]/15 px-3 py-2 text-xs text-[#FDBA74]">
-              {error}
-            </p>
+          {!token && (
+            <div className="mt-4">
+              <ErrorNote>No invite code found after # in the URL.</ErrorNote>
+            </div>
           )}
 
-          <button
-            type="submit"
-            disabled={submitting || !token}
-            className="mt-1 rounded-full bg-brand px-5 py-2 text-sm font-medium text-on-brand hover:opacity-95 disabled:opacity-50"
-          >
-            {submitting ? 'Joining...' : 'Join Workspace'}
-          </button>
-        </form>
+          <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
+            <Field label="Your full name">
+              <input
+                type="text"
+                name="fullName"
+                autoComplete="name"
+                placeholder="Your full name"
+                value={form.fullName}
+                onChange={update}
+                required
+                className="field"
+              />
+            </Field>
 
-        <p className="mt-5 text-xs text-[#A1A1AA]">
-          Already have an account?{' '}
-          <Link to="/login" className="text-brand-soft hover:text-brand-pale">
-            Sign in
-          </Link>
-        </p>
+            <Field label="Password" hint="At least 8 characters">
+              <PasswordInput
+                name="password"
+                autoComplete="new-password"
+                minLength={8}
+                value={form.password}
+                onChange={update}
+                required
+              />
+            </Field>
+
+            <ErrorNote>{localError}</ErrorNote>
+
+            <button
+              type="submit"
+              disabled={submitting || !token}
+              className="btn btn-main"
+            >
+              {submitting ? 'Joining workspace...' : 'Join workspace'}
+            </button>
+          </form>
+
+          <p className="mt-8 text-muted">
+            Already have an account?{' '}
+            <Link
+              to="/login"
+              className="font-semibold text-brand-text underline underline-offset-4"
+            >
+              Sign in
+            </Link>
+          </p>
+        </div>
       </main>
     </div>
   );
