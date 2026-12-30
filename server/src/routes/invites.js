@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const { createHash, randomBytes } = require('node:crypto');
+const { getPermissions } = require('../config/permissions');
 const Invite = require('../models/Invite');
 const User = require('../models/User');
 const { requireAuth, requireRole } = require('../middleware/auth');
@@ -114,7 +115,11 @@ router.post('/accept', acceptInviteLimiter, async (req, res) => {
     throw error;
   }
 
-  return res.status(201).json({ token: signToken(user), user: toPublicUser(user) });
+  return res.status(201).json({
+    token: signToken(user),
+    user: toPublicUser(user),
+    permissions: getPermissions(user.role),
+  });
 });
 
 module.exports = router;
