@@ -1,5 +1,6 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
+const { getPermissions } = require('../config/permissions');
 const { RESERVED_SUBDOMAINS } = require('../config/subdomains');
 const { createTenant } = require('../data/tenantStore');
 const User = require('../models/User');
@@ -56,7 +57,12 @@ router.post('/register', signupLimiter, async (req, res) => {
   }
 
   const user = await User.findOne({ tenantId: tenant.id, email: details.email });
-  return res.status(201).json({ token: signToken(user), user: toPublicUser(user), tenant });
+  return res.status(201).json({
+    token: signToken(user),
+    user: toPublicUser(user),
+    permissions: getPermissions(user.role),
+    tenant,
+  });
 });
 
 router.post('/login', loginLimiter, async (req, res) => {
@@ -75,11 +81,15 @@ router.post('/login', loginLimiter, async (req, res) => {
     return sendError(res, 401, 'Incorrect email or password.');
   }
 
-  return res.json({ token: signToken(user), user: toPublicUser(user) });
+  return res.json({
+    token: signToken(user),
+    user: toPublicUser(user),
+    permissions: getPermissions(user.role),
+  });
 });
 
 router.get('/me', requireAuth, (req, res) => {
-  res.json({ user: toPublicUser(req.user) });
+  res.json({ user: toPublicUser(req.user), permissions: getPermissions(req.user.role) });
 });
 
 module.exports = router;
