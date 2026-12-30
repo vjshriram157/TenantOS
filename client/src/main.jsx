@@ -6,6 +6,7 @@ import { TenantProvider } from './context/TenantContext'
 import Navbar from './components/Navbar'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import Invite from './pages/Invite'
 import Dashboard from './pages/Dashboard'
 import Projects from './pages/Projects'
 import Branding from './pages/Branding'
@@ -38,6 +39,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/invite" element={<Invite />} />
             <Route element={<Workspace />}>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/projects" element={<Projects />} />
