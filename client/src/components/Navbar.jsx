@@ -10,12 +10,14 @@ const LINKS = [
   { to: '/projects', label: 'Projects', icon: FolderKanban },
   { to: '/tasks', label: 'Tasks', icon: ListTodo },
   { to: '/team', label: 'Team', icon: Users },
-  { to: '/branding', label: 'Branding', icon: Palette },
+  // Members cannot save branding, so they do not see the link.
+  { to: '/branding', label: 'Branding', icon: Palette, roles: ['owner', 'admin'] },
 ];
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const { slug, companyName } = useTenant();
+  const links = LINKS.filter(({ roles }) => !roles || roles.includes(user?.role));
 
   return (
     <header className="flex flex-col bg-brand text-on-brand lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0">
@@ -42,7 +44,7 @@ export default function Navbar() {
         aria-label="Workspace"
         className="mt-3 flex overflow-x-auto px-3 lg:mt-10 lg:flex-col lg:gap-1 lg:overflow-visible lg:pl-3 lg:pr-0"
       >
-        {LINKS.map(({ to, label, icon: Icon }) => (
+        {links.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
