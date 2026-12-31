@@ -179,3 +179,12 @@ Example requests:
     GET /api/tasks?projectId=PROJECT_ID&status=todo&priority=medium
 
 Invalid status, priority or sort values return HTTP 400.
+
+## Team Invitations and Role Permissions
+
+- Workspace owners can invite new members using an invitation link.
+- Invitation links use a token stored after the `#` URL fragment.
+- Invited users can open the invite page and complete the joining process.
+- Invitations are tenant-scoped and support expiration.
+- Role-based permissions are maintained in the server permissions configuration.
+- Team access is controlled through authenticated user roles.
