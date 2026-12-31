@@ -1,5 +1,6 @@
 // Tenant storage backed by MongoDB. A tenant's id is its subdomain, so the
 // X-Tenant-ID header and the Host subdomain both resolve to the same record.
+const { getFeatures } = require('../config/features');
 const Tenant = require('../models/Tenant');
 const User = require('../models/User');
 
@@ -12,6 +13,7 @@ async function toStoreShape(tenant) {
     subdomain: tenant._id,
     // Tenants saved before branding was added have no branding field.
     branding: { primaryColor: tenant.branding?.primaryColor ?? null },
+    features: getFeatures(tenant),
     owner: owner ? { fullName: owner.fullName, email: owner.email } : null,
     createdAt: tenant.createdAt.toISOString(),
   };
@@ -49,12 +51,13 @@ async function createTenant({ companyName, subdomain, fullName, email, passwordH
 }
 
 // Changes only the fields given. Returns null if the tenant does not exist.
-async function updateTenant(id, { companyName, branding }) {
+async function updateTenant(id, { companyName, branding, features = {} }) {
   const changes = {};
   if (companyName !== undefined) changes.companyName = companyName;
   if (branding?.primaryColor !== undefined) {
     changes['branding.primaryColor'] = branding.primaryColor;
   }
+  for (const [name, enabled] of Object.entries(features)) changes[`features.${name}`] = enabled;
 
   const tenant = await Tenant.findByIdAndUpdate(
     String(id).toLowerCase(),

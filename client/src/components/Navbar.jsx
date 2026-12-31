@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Building2, FolderKanban, ListTodo, LogOut, Palette, Users } from 'lucide-react';
+import { Building2, FolderKanban, ListTodo, LogOut, Palette, ToggleRight, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTenant } from '../context/TenantContext';
 import { BuildingMark } from './Facade';
@@ -11,13 +11,16 @@ const LINKS = [
   { to: '/tasks', label: 'Tasks', icon: ListTodo },
   { to: '/team', label: 'Team', icon: Users },
   // Members cannot save branding, so they do not see the link.
-  { to: '/branding', label: 'Branding', icon: Palette, roles: ['owner', 'admin'] },
+  { to: '/branding', label: 'Branding', icon: Palette, roles: ['owner', 'admin'], feature: 'customBranding' },
+  { to: '/features', label: 'Features', icon: ToggleRight, roles: ['owner'] },
 ];
 
 export default function Navbar() {
   const { user, logout } = useAuth();
-  const { slug, companyName } = useTenant();
-  const links = LINKS.filter(({ roles }) => !roles || roles.includes(user?.role));
+  const { slug, companyName, hasFeature } = useTenant();
+  const links = LINKS.filter(
+    ({ roles, feature }) => (!roles || roles.includes(user?.role)) && (!feature || hasFeature(feature))
+  );
 
   return (
     <header className="flex flex-col bg-brand text-on-brand lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0">

@@ -24,7 +24,13 @@ const ADMIN = [
   'users:remove', // Members only, without users:remove-admin.
 ];
 
-const OWNER = [...ADMIN, 'invites:create-admin', 'users:change-role', 'users:remove-admin'];
+const OWNER = [
+  ...ADMIN,
+  'features:update',
+  'invites:create-admin',
+  'users:change-role',
+  'users:remove-admin',
+];
 
 const ROLE_PERMISSIONS = { owner: OWNER, admin: ADMIN, member: MEMBER };
 

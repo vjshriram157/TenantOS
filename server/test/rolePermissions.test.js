@@ -35,7 +35,13 @@ const ADMIN = [
   'users:remove',
 ];
 const EXPECTED = {
-  owner: [...ADMIN, 'invites:create-admin', 'users:change-role', 'users:remove-admin'],
+  owner: [
+    ...ADMIN,
+    'features:update',
+    'invites:create-admin',
+    'users:change-role',
+    'users:remove-admin',
+  ],
   admin: ADMIN,
   member: MEMBER,
 };
@@ -167,6 +173,7 @@ describe('permissions match what the routes allow', () => {
       `/tasks/${await newTask({ createdBy: users[role].id })}`,
     ],
     'branding:update': () => ['PATCH', '/tenants/me', { branding: { primaryColor: '#10B981' } }],
+    'features:update': () => ['PATCH', '/tenants/me/features', { teamInvites: true }],
     'invites:view': () => ['GET', '/invites'],
     'invites:create': () => ['POST', '/invites', { email: newEmail(), role: 'member' }],
     'invites:create-admin': () => ['POST', '/invites', { email: newEmail(), role: 'admin' }],

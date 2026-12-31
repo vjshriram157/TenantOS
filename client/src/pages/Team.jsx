@@ -21,9 +21,10 @@ const formatDate = (value) =>
 
 export default function Team() {
   const { user } = useAuth();
-  const { companyName } = useTenant();
+  const { companyName, hasFeature } = useTenant();
   const isOwner = user?.role === 'owner';
   const canManage = isOwner || user?.role === 'admin';
+  const invitesOn = hasFeature('teamInvites');
 
   const [members, setMembers] = useState([]);
   const [invites, setInvites] = useState([]);
@@ -125,13 +126,20 @@ export default function Team() {
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="heading text-4xl sm:text-5xl">Team</h1>
-        {canManage && (
+        {canManage && invitesOn && (
           <button type="button" onClick={openForm} className="btn btn-main">
             <UserPlus className="h-4 w-4" />
             Invite someone
           </button>
         )}
       </div>
+
+      {canManage && !invitesOn && (
+        <p className="mt-4 text-muted">
+          Team invites are off, so links already sent will not work.{' '}
+          {isOwner ? 'You can turn them on under Features.' : 'The owner can turn them back on.'}
+        </p>
+      )}
 
       {error && (
         <div className="mt-8">

@@ -9,6 +9,11 @@ const tenantSchema = new mongoose.Schema({
   branding: {
     primaryColor: { type: String, default: null },
   },
+  // Holds only what the owner has switched. See config/features.js.
+  features: {
+    teamInvites: Boolean,
+    customBranding: Boolean,
+  },
   createdAt: { type: Date, default: Date.now },
 });
 

@@ -134,7 +134,7 @@ describe('updating a company', () => {
 
 describe('public company details', () => {
   // The login page loads these before anyone signs in.
-  const PUBLIC_FIELDS = ['branding', 'companyName', 'createdAt', 'id', 'subdomain'];
+  const PUBLIC_FIELDS = ['branding', 'companyName', 'createdAt', 'features', 'id', 'subdomain'];
   const assertPublic = (body, tenant) => {
     assert.deepEqual(Object.keys(tenant).sort(), PUBLIC_FIELDS);
     assert.ok(!JSON.stringify(body).includes('@'), 'an email address is exposed');

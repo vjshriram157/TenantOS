@@ -48,9 +48,18 @@ export function TenantProvider({ children }) {
     else localStorage.removeItem(CACHE_KEY);
   }, [tenant]);
 
+  // Everything counts as on until the server says otherwise. The server also checks.
+  const features = tenant?.features;
+
   const value = useMemo(
-    () => ({ slug, companyName, primaryColor, setTenant }),
-    [slug, companyName, primaryColor]
+    () => ({
+      slug,
+      companyName,
+      primaryColor,
+      setTenant,
+      hasFeature: (name) => features?.[name] !== false,
+    }),
+    [slug, companyName, primaryColor, features]
   );
 
   return <TenantContext.Provider value={value}>{children}</TenantContext.Provider>;

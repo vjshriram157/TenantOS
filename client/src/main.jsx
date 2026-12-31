@@ -10,6 +10,7 @@ import Invite from './pages/Invite'
 import Dashboard from './pages/Dashboard'
 import Projects from './pages/Projects'
 import Branding from './pages/Branding'
+import Features from './pages/Features'
 import Tasks from './pages/Tasks'
 import Team from './pages/Team'
 import './index.css'
@@ -46,6 +47,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <Route path="/tasks" element={<Tasks />} />
               <Route path="/team" element={<Team />} />
               <Route path="/branding" element={<Branding />} />
+              <Route path="/features" element={<Features />} />
             </Route>
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>

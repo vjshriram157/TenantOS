@@ -14,8 +14,9 @@ const ACCENTS = [
 
 export default function Branding() {
   const { user } = useAuth();
-  const { slug, companyName, primaryColor: savedColor, setTenant } = useTenant();
-  const canEdit = user?.role === 'owner' || user?.role === 'admin';
+  const { slug, companyName, primaryColor: savedColor, setTenant, hasFeature } = useTenant();
+  const brandingOn = hasFeature('customBranding');
+  const canEdit = brandingOn && (user?.role === 'owner' || user?.role === 'admin');
 
   const [primaryColor, setPrimaryColor] = useState(savedColor);
   const [saving, setSaving] = useState(false);
@@ -58,9 +59,11 @@ export default function Branding() {
       <div className="mt-8 grid gap-10 xl:grid-cols-[22rem_1fr]">
         <section aria-label="Company colour">
           <p className="max-w-prose">
-            {canEdit
-              ? 'Pick your company colour. The whole workspace shows it straight away, and saving keeps it for everyone.'
-              : 'Only an owner or admin can change the company colour.'}
+            {!brandingOn && 'Custom branding is off, so the company colour cannot be changed.'}
+            {brandingOn &&
+              (canEdit
+                ? 'Pick your company colour. The whole workspace shows it straight away, and saving keeps it for everyone.'
+                : 'Only an owner or admin can change the company colour.')}
           </p>
 
           <div className="mt-6 grid grid-cols-3 gap-3">

@@ -5,6 +5,7 @@ const { getPermissions } = require('../config/permissions');
 const Invite = require('../models/Invite');
 const User = require('../models/User');
 const { requireAuth, requireRole } = require('../middleware/auth');
+const { requireFeature } = require('../middleware/feature');
 const { acceptInviteLimiter } = require('../middleware/rateLimit');
 const {
   EMAIL_PATTERN,
@@ -30,7 +31,8 @@ const pendingIn = (tenantId) => ({ tenantId, acceptedAt: null, expiresAt: { $gt:
 
 // Create an invite. There is no email service yet, so the token is returned to
 // the inviter to pass on. It cannot be read back later.
-router.post('/', requireAuth, requireRole('owner', 'admin'), async (req, res) => {
+const canInvite = [requireAuth, requireRole('owner', 'admin'), requireFeature('teamInvites')];
+router.post('/', canInvite, async (req, res) => {
   const { tenantId } = req;
   const fields = readStrings(req.body, ['email', 'role']);
   const email = fields.email.toLowerCase();
@@ -79,7 +81,8 @@ router.delete('/:id', requireAuth, requireRole('owner', 'admin'), async (req, re
 });
 
 // Accept an invite. No login yet, but X-Tenant-ID must match the invite.
-router.post('/accept', acceptInviteLimiter, async (req, res) => {
+// Refusing it while invites are off does not use it up, so it works once they are back on.
+router.post('/accept', acceptInviteLimiter, requireFeature('teamInvites'), async (req, res) => {
   const tenantId = req.tenantId?.toLowerCase();
   if (!tenantId) return sendError(res, 400, 'Tenant not specified. Send an X-Tenant-ID header.');
 

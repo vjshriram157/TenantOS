@@ -94,8 +94,9 @@ that need a login also take an `Authorization: Bearer <token>` header.
 | `GET /api/users`            | Logged in             | List the company's team                            |
 | `PATCH /api/users/:id/role` | Owner                 | Make a user an admin or a member                   |
 | `DELETE /api/users/:id`     | Owner, Admin          | Remove a user (only the owner can remove admins)   |
-| `GET /api/tenants/me`       | Public                | Current tenant's name and branding                 |
+| `GET /api/tenants/me`       | Public                | Current tenant's name, branding and features       |
 | `PATCH /api/tenants/me`     | Owner, Admin          | Update company name or primary colour              |
+| `PATCH /api/tenants/me/features` | Owner            | Turn `teamInvites` or `customBranding` on or off   |
 | `GET /api/tenants`          | Development only      | List all tenants                                   |
 | `GET /api/projects`, `GET /api/projects/:id` | Logged in | View projects                             |
 | `POST /api/projects`        | Owner, Admin          | Create a project                                   |
@@ -156,7 +157,7 @@ TenantOS uses a shared-application, shared-database model with tenant isolation 
 - **Tenant resolution:** middleware maps each request to a tenant from the `X-Tenant-ID` header, or from the subdomain if there is no header.
 - **Data isolation:** users, invites, projects and tasks carry a `tenantId`, and their queries are scoped to the current tenant.
 - **Access control:** a login token only works for the tenant it was issued for, and the user's role is checked on each protected route.
-- **Per-tenant configuration:** the plan and branding are stored per tenant, so one codebase serves all customers.
+- **Per-tenant configuration:** the plan, branding and feature switches are stored per tenant, so one codebase serves all customers.
 
 ## Branching
 
