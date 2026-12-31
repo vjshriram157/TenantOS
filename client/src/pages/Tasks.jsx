@@ -1,7 +1,7 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, RefreshCw } from 'lucide-react';
+import { Plus, RefreshCw, Search, X } from 'lucide-react';
 import api from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { DeleteButton, Dialog, ErrorNote, Field, StatusLabel } from '../components/ui';
@@ -40,6 +40,8 @@ export default function Tasks() {
   const [selectedProjectId, setSelectedProjectId] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('');
   const [selectedPriority, setSelectedPriority] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [assignedToMe, setAssignedToMe] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [creating, setCreating] = useState(false);
@@ -258,8 +260,42 @@ export default function Tasks() {
   );
 
   const projectOptions = options(Object.keys(projectNames), projectNames);
+
+  // Search and assignment filters are applied together with existing filters.
+  const visibleTasks = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    return tasks.filter((task) => {
+      const matchesSearch =
+        !query ||
+        (task.title || '').toLowerCase().includes(query) ||
+        (task.description || '').toLowerCase().includes(query);
+
+      const matchesAssignee =
+        !assignedToMe ||
+        Boolean(user?.id) && assignedUserId(task) === String(user.id);
+
+      return matchesSearch && matchesAssignee;
+    });
+  }, [tasks, searchQuery, assignedToMe, user?.id]);
+
   const columns = selectedStatus ? [selectedStatus] : TASK_STATUSES;
-  const filtered = selectedProjectId || selectedStatus || selectedPriority;
+
+  const hasActiveFilters =
+    selectedProjectId ||
+    selectedStatus ||
+    selectedPriority ||
+    searchQuery.trim() ||
+    assignedToMe;
+
+  function clearFilters() {
+    setSearchQuery('');
+    setAssignedToMe(false);
+    setSelectedProjectId('');
+    setSelectedStatus('');
+    setSelectedPriority('');
+    fetchTasks('', '', '');
+  }
 
   return (
     <>
@@ -295,7 +331,34 @@ export default function Tasks() {
         </div>
       </div>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-3">
+      {/* Search and quick assignment filter */}
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search tasks by title or description..."
+            aria-label="Search tasks"
+            className="field w-full pl-10"
+          />
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setAssignedToMe((prev) => !prev)}
+          aria-pressed={assignedToMe}
+          className={`btn ${
+            assignedToMe ? 'btn-main' : 'btn-plain'
+          }`}
+        >
+          Assigned to me
+        </button>
+      </div>
+
+      {/* Existing filters */}
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
         <select
           value={selectedProjectId}
           onChange={handleProjectChange}
@@ -327,6 +390,23 @@ export default function Tasks() {
         </select>
       </div>
 
+      {hasActiveFilters && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-muted">
+            Showing {visibleTasks.length} matching task(s)
+          </p>
+
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="btn btn-plain text-sm"
+          >
+            <X className="h-4 w-4" />
+            Clear filters
+          </button>
+        </div>
+      )}
+
       {error && (
         <div className="mt-6">
           <ErrorNote>{error}</ErrorNote>
@@ -335,14 +415,12 @@ export default function Tasks() {
 
       {loading && tasks.length === 0 ? (
         <p className="mt-8 text-muted">Loading tasks...</p>
-      ) : tasks.length === 0 ? (
-        !error && (
-          <p className="mt-8 text-lg">
-            {filtered
-              ? 'No tasks match these filters.'
-              : 'No tasks yet. Add the first one with New task.'}
-          </p>
-        )
+      ) : visibleTasks.length === 0 ? (
+        <p className="mt-8 text-lg">
+          {hasActiveFilters
+            ? 'No tasks match your search or selected filters.'
+            : 'No tasks yet. Add the first one with New task.'}
+        </p>
       ) : (
         <div
           className={`mt-8 grid items-start gap-x-6 gap-y-10 ${
@@ -350,7 +428,7 @@ export default function Tasks() {
           }`}
         >
           {columns.map((column) => {
-            const inColumn = tasks.filter(
+            const inColumn = visibleTasks.filter(
               (task) => statusOf(task) === column
             );
 
