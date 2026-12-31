@@ -76,6 +76,13 @@ If the API is not on port 5000, set `VITE_API_URL` in `client/.env`, for example
 The server also adds two demo tenants, `abc` and `acme`. They have no password, so nobody can log in
 to them.
 
+### Demo with sample data
+
+To show the app without a database or a `.env` file, run `npm install` in both `server/` and
+`client/`, then `npm run demo` in `server/`. It starts the API and the frontend with two sample
+companies, and prints their addresses and logins. The data is kept in memory, so it resets when the
+demo stops. Stop anything else using ports 5000 and 5173 first.
+
 Run the automated tests with `npm test` in `server/`. They do not need a database.
 
 ## API Overview
