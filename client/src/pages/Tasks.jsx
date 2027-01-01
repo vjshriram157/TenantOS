@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, RefreshCw, Search, X } from 'lucide-react';
@@ -392,7 +392,7 @@ export default function Tasks() {
 
       {hasActiveFilters && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-muted">
+          <p className="text-sm text-muted" role="status" aria-live="polite">
             Showing {visibleTasks.length} matching task(s)
           </p>
 
@@ -416,7 +416,7 @@ export default function Tasks() {
       {loading && tasks.length === 0 ? (
         <p className="mt-8 text-muted">Loading tasks...</p>
       ) : visibleTasks.length === 0 ? (
-        <p className="mt-8 text-lg">
+        <p className="mt-8 text-lg" role="status" aria-live="polite">
           {hasActiveFilters
             ? 'No tasks match your search or selected filters.'
             : 'No tasks yet. Add the first one with New task.'}
