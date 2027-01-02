@@ -100,6 +100,9 @@ function installOn(model) {
       const found = sortDocs(find(filter), options?.sort).map(copy);
       return { toArray: async () => found };
     },
+    async countDocuments(filter) {
+      return find(filter).length;
+    },
     async updateOne(filter, update) {
       const [doc] = find(filter);
       if (doc) applyUpdate(doc, update);

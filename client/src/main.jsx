@@ -13,6 +13,7 @@ import Branding from './pages/Branding'
 import Features from './pages/Features'
 import Tasks from './pages/Tasks'
 import Team from './pages/Team'
+import Usage from './pages/Usage'
 import './index.css'
 
 function Workspace() {
@@ -48,6 +49,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <Route path="/team" element={<Team />} />
               <Route path="/branding" element={<Branding />} />
               <Route path="/features" element={<Features />} />
+              <Route path="/usage" element={<Usage />} />
             </Route>
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>

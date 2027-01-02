@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Building2, FolderKanban, ListTodo, LogOut, Palette, ToggleRight, Users } from 'lucide-react';
+import { Building2, FolderKanban, Gauge, ListTodo, LogOut, Palette, ToggleRight, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTenant } from '../context/TenantContext';
 import { BuildingMark } from './Facade';
@@ -13,6 +13,7 @@ const LINKS = [
   // Members cannot save branding, so they do not see the link.
   { to: '/branding', label: 'Branding', icon: Palette, roles: ['owner', 'admin'], feature: 'customBranding' },
   { to: '/features', label: 'Features', icon: ToggleRight, roles: ['owner'] },
+  { to: '/usage', label: 'Usage', icon: Gauge, roles: ['owner'] },
 ];
 
 export default function Navbar() {
@@ -45,7 +46,7 @@ export default function Navbar() {
 
       <nav
         aria-label="Workspace"
-        className="mt-3 flex overflow-x-auto px-3 lg:mt-10 lg:flex-col lg:gap-1 lg:overflow-visible lg:pl-3 lg:pr-0"
+        className="mt-3 flex overflow-x-auto px-3 [scrollbar-width:none] lg:mt-10 lg:flex-col lg:gap-1 lg:overflow-visible lg:pl-3 lg:pr-0"
       >
         {links.map(({ to, label, icon: Icon }) => (
           <NavLink
@@ -57,7 +58,7 @@ export default function Navbar() {
               }`
             }
           >
-            <Icon className="hidden h-5 w-5 sm:block" />
+            <Icon className="hidden h-5 w-5 lg:block" />
             {label}
           </NavLink>
         ))}

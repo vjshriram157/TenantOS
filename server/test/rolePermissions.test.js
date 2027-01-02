@@ -39,6 +39,7 @@ const EXPECTED = {
     ...ADMIN,
     'features:update',
     'invites:create-admin',
+    'usage:view',
     'users:change-role',
     'users:remove-admin',
   ],
@@ -183,6 +184,7 @@ describe('permissions match what the routes allow', () => {
       const { body } = await call('owner', 'GET', '/invites');
       return ['DELETE', `/invites/${body.invites.find((invite) => invite.email === email).id}`];
     },
+    'usage:view': () => ['GET', '/tenants/me/usage'],
     'users:view': () => ['GET', '/users'],
     'users:change-role': async () => [
       'PATCH',

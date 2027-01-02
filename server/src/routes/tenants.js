@@ -5,6 +5,7 @@ const {
   findTenantById,
   updateTenant,
 } = require('../data/tenantStore');
+const { getUsage } = require('../data/usage');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { requireFeature } = require('../middleware/feature');
 const { sendError } = require('../utils/auth');
@@ -85,6 +86,10 @@ router.patch('/me/features', requireAuth, requireRole('owner'), async (req, res)
   if (!tenant) return sendError(res, 404, 'Tenant not found.');
 
   return res.json({ tenant: toPublicTenant(tenant) });
+});
+
+router.get('/me/usage', requireAuth, requireRole('owner'), async (req, res) => {
+  res.json({ usage: await getUsage(req.tenantId) });
 });
 
 // Local development only: production must not reveal the customer list.

@@ -104,6 +104,7 @@ that need a login also take an `Authorization: Bearer <token>` header.
 | `GET /api/tenants/me`       | Public                | Current tenant's name, branding and features       |
 | `PATCH /api/tenants/me`     | Owner, Admin          | Update company name or primary colour              |
 | `PATCH /api/tenants/me/features` | Owner            | Turn `teamInvites` or `customBranding` on or off   |
+| `GET /api/tenants/me/usage` | Owner                 | Count the company's people, projects and tasks     |
 | `GET /api/tenants`          | Development only      | List all tenants                                   |
 | `GET /api/projects`, `GET /api/projects/:id` | Logged in | View projects                             |
 | `POST /api/projects`        | Owner, Admin          | Create a project                                   |
@@ -148,7 +149,7 @@ TenantOS/
 │   └── src/
 │       ├── index.js         # Express app and startup
 │       ├── config/          # Database, CORS and subdomain settings
-│       ├── data/            # Tenant storage functions
+│       ├── data/            # Tenant storage and usage counts
 │       ├── middleware/      # Tenant resolver, auth and error handling
 │       ├── models/          # Tenant, User and Invite
 │       ├── modules/         # Projects and Tasks

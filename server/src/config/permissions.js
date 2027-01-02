@@ -28,6 +28,7 @@ const OWNER = [
   ...ADMIN,
   'features:update',
   'invites:create-admin',
+  'usage:view',
   'users:change-role',
   'users:remove-admin',
 ];

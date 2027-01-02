@@ -1,4 +1,3 @@
-﻿
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, RefreshCw, Search, X } from 'lucide-react';
@@ -336,18 +335,23 @@ export default function Tasks() {
         <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
-            type="search"
+            type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search tasks by title or description..."
             aria-label="Search tasks"
             className="field w-full pl-10 pr-10"
           />
-        {searchQuery && (
-              <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear task search" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink">
-                <X className="h-4 w-4" />
-              </button>
-            )}
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear task search"
+              className="absolute right-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center text-muted hover:text-ink"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
         <button
@@ -398,7 +402,7 @@ export default function Tasks() {
       {hasActiveFilters && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted" role="status" aria-live="polite">
-            Showing {visibleTasks.length} matching task(s)
+            {visibleTasks.length} matching {visibleTasks.length === 1 ? 'task' : 'tasks'}
           </p>
 
           <button
@@ -421,11 +425,13 @@ export default function Tasks() {
       {loading && tasks.length === 0 ? (
         <p className="mt-8 text-muted">Loading tasks...</p>
       ) : visibleTasks.length === 0 ? (
-        <p className="mt-8 text-lg" role="status" aria-live="polite">
-          {hasActiveFilters
-            ? 'No tasks match your search or selected filters.'
-            : 'No tasks yet. Add the first one with New task.'}
-        </p>
+        !error && (
+          <p className="mt-8 text-lg" role="status" aria-live="polite">
+            {hasActiveFilters
+              ? 'No tasks match your search or selected filters.'
+              : 'No tasks yet. Add the first one with New task.'}
+          </p>
+        )
       ) : (
         <div
           className={`mt-8 grid items-start gap-x-6 gap-y-10 ${
