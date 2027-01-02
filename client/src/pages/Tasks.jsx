@@ -341,8 +341,13 @@ export default function Tasks() {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search tasks by title or description..."
             aria-label="Search tasks"
-            className="field w-full pl-10"
+            className="field w-full pl-10 pr-10"
           />
+        {searchQuery && (
+              <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear task search" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink">
+                <X className="h-4 w-4" />
+              </button>
+            )}
         </div>
 
         <button
