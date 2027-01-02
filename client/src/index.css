@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+/* Every colour below comes from the tenant's own colour, so the whole app changes with it. */
+@theme inline {
+  --color-brand: var(--tenant-primary);
+  --color-on-brand: var(--tenant-on-primary);
+  --color-brand-text: var(--brand-text);
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-danger: var(--danger);
+}
+
+:root {
+  --tenant-primary: #8B5CF6;
+  --tenant-on-primary: #FFFFFF;
+}
+
+/* .brand-scope recalculates the shades for a part of the page that previews another colour. */
+:root,
+.brand-scope {
+  --window-dark: color-mix(in oklab, var(--tenant-primary) 82%, black);
+  --window-lit: color-mix(in oklab, var(--tenant-primary) 24%, white);
+  --pane-dark: color-mix(in oklab, var(--tenant-primary) 52%, black);
+  --pane-ink: color-mix(in oklab, var(--tenant-primary) 30%, black);
+  --page: color-mix(in oklab, var(--tenant-primary) 6%, white);
+  --panel: #FFFFFF;
+  --ink: color-mix(in oklab, var(--tenant-primary) 30%, black);
+  --muted: color-mix(in oklab, var(--tenant-primary) 18%, #4A4A4A);
+  --line: color-mix(in oklab, var(--tenant-primary) 22%, #DADADA);
+  --brand-text: color-mix(in oklab, var(--tenant-primary) 58%, black);
+  --danger: #B42318;
+}
+
+html.dark,
+html.dark .brand-scope {
+  --page: color-mix(in oklab, var(--tenant-primary) 40%, black);
+  --panel: color-mix(in oklab, var(--tenant-primary) 48%, black);
+  --ink: color-mix(in oklab, var(--tenant-primary) 7%, white);
+  --muted: color-mix(in oklab, var(--tenant-primary) 24%, #C8C8C8);
+  --line: color-mix(in oklab, var(--tenant-primary) 68%, black);
+  --brand-text: color-mix(in oklab, var(--tenant-primary) 55%, white);
+  --danger: #FFB4A8;
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Archivo", system-ui, sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--brand-text);
+    outline-offset: 2px;
+  }
+
+  .bg-brand :focus-visible {
+    outline-color: var(--tenant-on-primary);
+  }
+}
+
+@layer components {
+  /* The company name, lettered like the sign on its building. */
+  .sign {
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+    overflow-wrap: anywhere;
+  }
+
+  .heading {
+    font-stretch: 112%;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    padding: 0 1.125rem;
+    font-weight: 650;
+    white-space: nowrap;
+    transition: background-color 120ms, border-color 120ms;
+  }
+  .btn:disabled {
+    opacity: 0.55;
+  }
+  .btn-main {
+    background: var(--tenant-primary);
+    color: var(--tenant-on-primary);
+  }
+  .btn-main:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--tenant-primary) 88%, var(--tenant-on-primary));
+  }
+  .btn-plain {
+    border: 1.5px solid var(--line);
+    color: var(--ink);
+  }
+  .btn-plain:hover:not(:disabled) {
+    border-color: var(--brand-text);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 2.875rem;
+    border: 1.5px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--panel);
+    color: var(--ink);
+    padding: 0.625rem 0.875rem;
+  }
+  .field::placeholder {
+    color: var(--muted);
+    opacity: 0.75;
+  }
+  .field:focus-visible {
+    border-color: var(--brand-text);
+    outline: 2px solid var(--brand-text);
+    outline-offset: 0;
+  }
+
+  .arch {
+    border-radius: 999px 999px 3px 3px;
+    background: var(--window-dark);
+    transition: background-color 400ms;
+  }
+  .arch-lit {
+    background: var(--window-lit);
+  }
+  .arch-intro {
+    animation: light-up 500ms both;
+  }
+
+  /* Overview: one pane per task. */
+  .pane {
+    border-radius: 9rem 9rem 0.375rem 0.375rem;
+    background: var(--pane-dark);
+    color: #FFFFFF;
+  }
+  .pane-half {
+    background: linear-gradient(to top, var(--window-lit) 55%, var(--pane-dark) 55%);
+    color: var(--pane-ink);
+  }
+  .pane-full {
+    background: var(--window-lit);
+    color: var(--pane-ink);
+  }
+}
+
+@keyframes light-up {
+  from {
+    background: var(--window-dark);
+  }
+}
+
+dialog {
+  margin: auto;
+}
+dialog::backdrop {
+  background: color-mix(in oklab, var(--pane-ink) 70%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
